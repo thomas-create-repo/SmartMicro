@@ -144,9 +144,10 @@ class Runtime:
         try:
             if not settings.capabilities()['creation']['available']:fail('MISSING_CONFIG','请配置完整 CREATION_* 后重新发送继续请求')
             skill_resources = await asyncio.to_thread(self.courses.begin_skill_run, run)
-            env={k:v for k,v in os.environ.items() if k not in {'DEEPSEEK_API_KEY','TAVILY_API_KEY','BAILIAN_API_KEY','CREATION_API_KEY','IMAGE_API_KEY','OPENAI_API_KEY','ANTHROPIC_API_KEY'}}
+            env={k:v for k,v in os.environ.items() if k not in {'SILICONFLOW_API_KEY','DEEPSEEK_API_KEY','TAVILY_API_KEY','BAILIAN_API_KEY','CREATION_API_KEY','IMAGE_API_KEY','OPENAI_API_KEY','ANTHROPIC_API_KEY'}}
             env['PI_CODING_AGENT_DIR']=str(settings.data_dir/'pi')
-            process=await asyncio.create_subprocess_exec('node','agent-runtime/main.ts',cwd=ROOT,env=env,stdin=asyncio.subprocess.PIPE,stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.PIPE,limit=24_000_000)
+            # Node 22 needs the explicit flag; Node 23+ enables TypeScript stripping by default.
+            process=await asyncio.create_subprocess_exec('node','--experimental-strip-types','agent-runtime/main.ts',cwd=ROOT,env=env,stdin=asyncio.subprocess.PIPE,stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.PIPE,limit=24_000_000)
             self.processes[run]=process;stderr_task=asyncio.create_task(stderr_reader())
             record=self.store.get('run',run)
             linked=[self.courses.stage(i) for i in self.store.get('session',sid).get('linkedStageIds',[]) if self.store.owned('stage',i)]

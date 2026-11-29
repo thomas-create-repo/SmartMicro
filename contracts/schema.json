@@ -789,8 +789,11 @@
           "additionalProperties": false,
           "properties": {
             "provider": {
-              "const": "bailian",
-              "default": "bailian",
+              "default": "siliconflow",
+              "enum": [
+                "siliconflow",
+                "bailian"
+              ],
               "title": "Provider",
               "type": "string"
             },
@@ -3863,8 +3866,11 @@
           "additionalProperties": false,
           "properties": {
             "provider": {
-              "const": "bailian",
-              "default": "bailian",
+              "default": "siliconflow",
+              "enum": [
+                "siliconflow",
+                "bailian"
+              ],
               "title": "Provider",
               "type": "string"
             },
@@ -6649,7 +6655,7 @@
       }
     },
     "generate_image": {
-      "description": "生成真实图片。当前图片网关使用配置的自动尺寸；不要传尺寸或比例。生成后需在页面中引用已保存的媒体 ID。",
+      "description": "生成真实图片，可选 ratio 或旧 size 决定请求；仅使用供应商支持的尺寸。生成后需在页面中引用已保存的媒体 ID。",
       "parameters": {
         "additionalProperties": false,
         "properties": {
@@ -6662,13 +6668,45 @@
             "minLength": 1,
             "title": "Prompt",
             "type": "string"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{3,4}\\*\\d{3,4}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Size"
+          },
+          "ratio": {
+            "anyOf": [
+              {
+                "enum": [
+                  "1:1",
+                  "16:9",
+                  "9:16",
+                  "3:2",
+                  "2:3"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Ratio"
           }
         },
         "required": [
           "stageId",
           "prompt"
         ],
-        "title": "ImagePrompt",
+        "title": "Image",
         "type": "object"
       }
     },
@@ -6689,8 +6727,11 @@
             "additionalProperties": false,
             "properties": {
               "provider": {
-                "const": "bailian",
-                "default": "bailian",
+                "default": "siliconflow",
+                "enum": [
+                  "siliconflow",
+                  "bailian"
+                ],
                 "title": "Provider",
                 "type": "string"
               },

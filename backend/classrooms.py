@@ -10,7 +10,7 @@ from .config import settings
 from .classroom_tools import available_tool_names
 from .courses import fail
 from .models import Stage, Teacher, digest, uid, Action
-from .providers import VOICE_MODELS, validate_teacher
+from .providers import validate_teacher, voice_catalog
 from .store import now
 
 
@@ -71,10 +71,10 @@ class Classrooms(DialogueRecords):
             if recent and recent['fingerprint'] == fingerprint(stage):
                 session = recent
             else:
-                teacher = stage.teacher or Teacher(model=self.config.bailian_tts_model,
-                                                    voice=self.config.bailian_tts_voice)
+                teacher = stage.teacher or Teacher(model=self.config.tts_model,
+                                                    voice=self.config.tts_voice)
                 validate_teacher(teacher)
-                voices = [v for v in VOICE_MODELS if teacher.model in VOICE_MODELS[v]]
+                voices = list(voice_catalog())
                 roles = [ClassroomRole(id='teacher', name='老师', description='讲解、演示和纠错',
                                        voice=teacher.voice, model=teacher.model)]
                 for i, (role, name, description) in enumerate([

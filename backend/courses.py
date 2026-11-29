@@ -130,7 +130,7 @@ class Courses:
                     RunContext(self).approval(session_id,session['runId'],approval['createdStageId'],approval['approvalId'])
                 return {**self.view(approval['createdStageId']),'reused':True,'approvalId':approval['approvalId']}
             stage=Stage(title=approval['plan']['title'],approvedPlan=Plan.model_validate(approval['plan']),
-                teacher=Teacher(model=settings.bailian_tts_model,voice=settings.bailian_tts_voice),theme=theme,sources=[],updatedAt=now())
+                teacher=Teacher(model=settings.tts_model,voice=settings.tts_voice),theme=theme,sources=[],updatedAt=now())
             self.store.put('stage',stage.id,stage.model_dump())
             self.store.put('course_owner',stage.id,{'ownerId':self.store.owner_id,'version':2})
             self.store.put('course_approval',stage.id,{'stageId':stage.id,'planHash':approval['planHash'],'approvalId':approval['approvalId'],'version':2})

@@ -55,7 +55,7 @@ async function start(message:any) {
  secrets=[message.config.apiKey];
  const timeout = setTimeout(()=>{cancelled=true; void session?.abort();},message.config.runTimeoutMs);
  try {
-  if (!message.config.apiKey) throw new Error('缺少 CREATION_API_KEY');
+  if (!message.config.apiKey) throw new Error('缺少 SILICONFLOW_API_KEY');
   let resources: SkillResources = message.skillResources || {version:'unavailable',skills:[],diagnostics:[{type:'error',message:'缺少本轮 Skill 快照'}]};
   let loader: ResourceLoader = createSkillLoader(root,data,system,resources);
   try { await loader.reload(); } catch (error) {

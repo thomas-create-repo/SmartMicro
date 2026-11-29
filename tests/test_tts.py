@@ -31,6 +31,7 @@ class TtsTests(unittest.IsolatedAsyncioTestCase):
         self.directory = tempfile.TemporaryDirectory()
         self.config = patch('backend.config.ROOT', Path(self.directory.name))
         self.config.start()
+        self.provider = patch.object(settings, 'tts_provider', 'bailian'); self.provider.start()
         self.key = patch.object(settings, 'bailian_api_key', 'test-key'); self.key.start()
         self.model = patch.object(settings, 'bailian_tts_model', 'qwen3-tts-flash'); self.model.start()
         self.store = Store(Path(self.directory.name)/'test.sqlite3')
@@ -49,7 +50,7 @@ class TtsTests(unittest.IsolatedAsyncioTestCase):
     async def asyncTearDown(self):
         await self.providers.close()
         self.store.close()
-        self.dns.stop(); self.model.stop(); self.key.stop(); self.config.stop()
+        self.dns.stop(); self.model.stop(); self.key.stop(); self.provider.stop(); self.config.stop()
         self.directory.cleanup()
 
     async def test_official_http_download_upgrades_to_tls_preserving_signature(self):

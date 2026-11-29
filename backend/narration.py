@@ -62,7 +62,7 @@ class Narration:
                     fail('REQUEST_CONFLICT', '同一请求标识不能用于不同老师音色')
                 return prior['result']
             stage = self.courses.scope(sid, stage_id)
-            teacher = Teacher(model=settings.bailian_tts_model, voice=args.voice,
+            teacher = Teacher(model=settings.tts_model, voice=args.voice,
                               speed=stage.teacher.speed if stage.teacher else 1.0,
                               language=stage.teacher.language if stage.teacher else 'Chinese')
             validate_teacher(teacher)

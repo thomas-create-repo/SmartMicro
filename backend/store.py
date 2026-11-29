@@ -253,7 +253,7 @@ class Store:
         for node in nodes:node.setdefault('source','legacy')
         return {'nodes':nodes,'snapshotSeq':maximum,'before':nodes[0]['firstSeq'] if more and nodes else None,'version':2}
 
-    def events(self, session: str, after: int = 0, limit: int = 500) -> list[dict]:
+    def events(self, session: str, after: int = 0, limit: int = 500) -> "list[dict]":
         entries=[{'version':json.loads(row[2]).get('_eventVersion',1),'source':json.loads(row[2]).get('_source','legacy'),'eventType':row[1],'payload':json.loads(row[2]),'capturedAt':json.loads(row[2]).get('_capturedAt',row[3]),'sessionId':session,'runId':json.loads(row[2]).get('runId'),
                   'seq':row[0],'kind':row[1],'data':json.loads(row[2]),'createdAt':row[3],'timeline':[]}
                  for row in self.db.execute('SELECT seq,kind,body,created FROM events WHERE session=? AND seq>? ORDER BY seq LIMIT ?', (session,after,limit))]

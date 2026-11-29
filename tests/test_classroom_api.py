@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import httpx
 
-from backend.config import ROOT
+from backend.config import ROOT, settings
 from backend.models import Action, audio_signature, digest
 from test_tool_contracts import classroom
 
@@ -17,6 +17,7 @@ class ClassroomApiTests(unittest.IsolatedAsyncioTestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.patch = patch('backend.config.ROOT', Path(self.temp.name))
         self.patch.start()
+        self.tts_provider = patch.object(settings, 'tts_provider', 'bailian'); self.tts_provider.start()
         sys.modules.pop('backend.app', None)
         self.module = importlib.import_module('backend.app')
         await self.module.classroom_runtime.initialize()
@@ -35,6 +36,7 @@ class ClassroomApiTests(unittest.IsolatedAsyncioTestCase):
         await self.module.providers.close()
         self.store.close()
         sys.modules.pop('backend.app', None)
+        self.tts_provider.stop()
         self.patch.stop()
         self.temp.cleanup()
 

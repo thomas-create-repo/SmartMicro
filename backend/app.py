@@ -1,6 +1,7 @@
 import asyncio
 import json
 import os
+from urllib.parse import urlsplit
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -46,13 +47,27 @@ async def lifespan(app):
 
 app=FastAPI(title='OpenMAIC Python Classroom',lifespan=lifespan,docs_url=None,redoc_url=None)
 
+def same_site_origin(origin, host):
+    """Accept the origin the page was actually served from; reject other sites and opaque contexts."""
+    if not origin:
+        return True
+    configured=urlsplit(settings.openmaic_origin)
+    parsed=urlsplit(origin)
+    if origin.rstrip('/')==settings.openmaic_origin.rstrip('/'):
+        return True
+    if parsed.scheme not in ('http','https'):
+        return False
+    if host and parsed.netloc == host:
+        return True
+    return (parsed.hostname in ('127.0.0.1','localhost','::1')
+            and parsed.port in (configured.port, 5173))
+
 @app.middleware('http')
 async def request_scope(request:Request,call_next):
     # Sandboxed experiments are opaque cross-site contexts. Reads still enforce media ownership.
     if request.url.path.startswith('/api/') and not request.url.path.startswith('/api/media/'):
         origin=request.headers.get('origin')
-        allowed={settings.openmaic_origin,'http://127.0.0.1:5173','http://localhost:5173'}
-        if origin=='null' or (origin and origin not in allowed) or request.headers.get('sec-fetch-site')=='cross-site':
+        if origin=='null' or not same_site_origin(origin, request.headers.get('host')) or request.headers.get('sec-fetch-site')=='cross-site':
             return JSONResponse({'error':{'code':'REQUEST_ORIGIN','message':'实验或外部网站不能访问课程业务接口'}},status_code=403)
     try:
         parts=request.url.path.strip('/').split('/')

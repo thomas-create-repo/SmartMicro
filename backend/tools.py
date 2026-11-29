@@ -142,11 +142,11 @@ class Tools:
         if name == 'edit_deck':
             return c.edit(sid,args)
         if name == 'set_teacher_voice':
-            teacher=args.teacher or Teacher(model=settings.bailian_tts_model,voice=args.voiceId,
+            teacher=args.teacher or Teacher(model=settings.tts_model,voice=args.voiceId,
                 speed=args.speed if args.speed is not None else stage.teacher.speed if stage.teacher else 1,
                 language=stage.teacher.language if stage.teacher else 'Chinese')
             validate_teacher(teacher)
-            if teacher.model!=settings.bailian_tts_model:fail('VOICE_INCOMPATIBLE','只允许当前配置模型的兼容预设音色')
+            if teacher.model!=settings.tts_model:fail('VOICE_INCOMPATIBLE','只允许当前配置模型的兼容预设音色')
             saved=c.mutate(sid,stage.id,args.expectedRevision,lambda d:d.update(teacher=teacher.model_dump()))
             return {'stageId':stage.id,'revision':saved['revision'],'teacher':saved['teacher'],'changes':c.changes(stage,c.stage(stage.id)),'readback':{'tool':'list_scenes','stageId':stage.id}}
         if name == 'generate_image':

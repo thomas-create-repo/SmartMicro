@@ -51,7 +51,7 @@ class Theme(Model):
 
 
 class Teacher(Model):
-    provider: Literal["bailian"] = "bailian"
+    provider: Literal["siliconflow", "bailian"] = "siliconflow"
     model: str
     voice: str
     speed: float = Field(default=1.0, ge=0.5, le=2.0)

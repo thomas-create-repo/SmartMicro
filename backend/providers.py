@@ -16,10 +16,13 @@ from .courses import DomainError, fail
 from .models import uid, digest
 from .store import now
 
-VOICES = {'Cherry': '芊悦 · 自然女声', 'Serena': '苏瑶 · 温柔女声', 'Ethan': '晨煦 · 阳光男声', 'Chelsie': '千雪 · 二次元女声'}
+BAILIAN_VOICES = {'Cherry': '芊悦 · 自然女声', 'Serena': '苏瑶 · 温柔女声', 'Ethan': '晨煦 · 阳光男声', 'Chelsie': '千雪 · 二次元女声'}
 TTS_MODELS = {'qwen3-tts-flash', 'qwen3-tts-flash-2025-09-18', 'qwen3-tts-flash-2025-11-27'}
-VOICE_MODELS = {voice: TTS_MODELS - ({'qwen3-tts-flash-2025-09-18'} if voice in {'Serena', 'Chelsie'} else set()) for voice in VOICES}
+VOICE_MODELS = {voice: TTS_MODELS - ({'qwen3-tts-flash-2025-09-18'} if voice in {'Serena', 'Chelsie'} else set()) for voice in BAILIAN_VOICES}
 VOICE_REFERENCE = 'https://help.aliyun.com/zh/model-studio/qwen-tts-voice-list'
+SILICONFLOW_VOICES = {'anna': '沉稳女声', 'bella': '激情女声', 'claire': '温柔女声', 'diana': '欢快女声',
+                      'alex': '沉稳男声', 'benjamin': '低沉男声', 'charles': '磁性男声', 'david': '欢快男声'}
+SILICONFLOW_VOICE_REFERENCE = 'https://docs.siliconflow.cn/cn/userguide/capabilities/text-to-speech'
 BAILIAN_MEDIA_HOST = re.compile(
     r'dashscope(?:-[a-z0-9]+)*\.oss-(?:accelerate|[a-z]{2}-[a-z0-9-]+)\.aliyuncs\.com'
 )
@@ -47,8 +50,15 @@ def public_url(url):
     return parsed
 
 
+def voice_catalog():
+    """Return the preset voices usable with the configured TTS model."""
+    if settings.tts['provider'] == 'siliconflow':
+        return dict(SILICONFLOW_VOICES)
+    return {voice: name for voice, name in BAILIAN_VOICES.items() if settings.tts_model in VOICE_MODELS[voice]}
+
+
 def validate_teacher(teacher):
-    if not teacher or teacher.model not in VOICE_MODELS.get(teacher.voice, set()):
+    if not teacher or teacher.model != settings.tts_model or teacher.voice not in voice_catalog():
         fail('VOICE_INCOMPATIBLE', '老师模型或音色不兼容；请从当前模型的预设音色中选择')
 
 
@@ -66,7 +76,7 @@ def bailian_media_url(url):
     return parsed.copy_with(scheme='https', port=None)
 
 
-def normalize_bailian_wav(body):
+def normalize_streaming_wav(body):
     # Qwen may deliver PCM with a streaming WAV header (~2 GiB placeholder).
     # The completed HTTP body supplies the real length. Leave ordinary WAVs
     # untouched so truncated files are still rejected by the checks below.
@@ -120,6 +130,23 @@ class Providers:
             if value.get('code') and not value.get('output'):
                 fail('PROVIDER_ERROR', settings.redact(str(value.get('message', value['code']))))
             return value
+
+    async def request_audio(self, url, **kwargs):
+        # Speech endpoints stream binary audio; POST is never retried to avoid double billing.
+        try:
+            response = await self.client.post(url, **kwargs)
+        except (httpx.TimeoutException, httpx.NetworkError) as exc:
+            fail('PROVIDER_NETWORK', settings.redact(str(exc)))
+        if response.status_code >= 400:
+            try:
+                error = response.json()
+                message = error.get('message') or error.get('error', {}).get('message') or '提供商拒绝请求'
+            except (ValueError, AttributeError):
+                message = '提供商返回非 JSON 错误'
+            fail('PROVIDER_HTTP', settings.redact(f'HTTP {response.status_code}: {str(message)[:800]}'))
+        if not response.content:
+            fail('TTS_EMPTY', '语音服务返回空音频')
+        return response.content
 
     async def public_bytes(self, url, limit=15_000_000):
         # Resolve and pin each redirect to a verified public IP, preserving TLS SNI.
@@ -232,7 +259,7 @@ class Providers:
     async def generate(self, kind, context, schema):
         config = settings.creation
         if not all(config[k] for k in ('apiKey','model','baseUrl')):
-            fail('MISSING_CONFIG', '制作服务缺少完整 CREATION_* 配置')
+            fail('MISSING_CONFIG', '请配置 SILICONFLOW_API_KEY 与 SILICONFLOW_CHAT_MODEL')
         generator_prompts = {
             'slides': 'slide-generation.md',
             'simulation': 'simulation-generation.md',
@@ -354,9 +381,11 @@ class Providers:
     async def image(self, stage_id, prompt, size, operation_id):
         config = settings.image
         if not all(config[k] for k in ('apiKey','model','baseUrl')):
-            fail('MISSING_CONFIG', '图片服务缺少完整 IMAGE_* 配置')
+            fail('MISSING_CONFIG', '请配置 SILICONFLOW_API_KEY 与 SILICONFLOW_IMAGE_MODEL')
         if config['provider'] == 'bailian':
             return await self.bailian_image(stage_id, prompt, size or '1280*720', operation_id)
+        if config['provider'] == 'siliconflow':
+            return await self.siliconflow_image(stage_id, prompt, size or '1280*720', operation_id)
         requested_size=size
         effective=settings.image_output_size
         if requested_size and requested_size.replace('*','x')!=effective:
@@ -430,6 +459,59 @@ class Providers:
         task.update(status='ready',mediaId=media['id']); self.store.put('media_task',task_id,task)
         return media
 
+    async def siliconflow_image(self, stage_id, prompt, size, operation_id):
+        config = settings.image
+        model, base = config['model'], config['baseUrl'].rstrip('/')
+        image_size = size.replace('*', 'x')
+        width, height = (int(part) for part in image_size.split('x'))
+        if not 512 * 512 <= width * height <= 2048 * 2048:
+            fail('UNSUPPORTED_IMAGE_SIZE', f'硅基流动要求总像素在 512x512 至 2048x2048 之间；{image_size} 不满足')
+        params = {'model': model, 'prompt': prompt, 'image_size': image_size}
+        task_id = 'image_' + digest({'stageId': stage_id, 'provider': 'siliconflow', 'baseUrl': base, 'params': params})
+        task = self.store.find('media_task', task_id)
+        if task and task.get('mediaId'):
+            media = self.store.find('media', task['mediaId'])
+            if media and (settings.data_dir / 'media' / media['file']).is_file():
+                return media
+        urls = (task or {}).get('urls', [])
+        if not task:
+            task = {'id': task_id, 'stageId': stage_id, 'kind': 'image', 'provider': 'siliconflow',
+                    'model': model, 'parameters': params, 'logicalSize': size, 'status': 'requesting'}
+            self.store.put('media_task', task_id, task)
+            value = await self.request('POST', base + '/images/generations',
+                                       headers={'Authorization': 'Bearer ' + config['apiKey']}, json=params)
+            urls = [item['url'] for item in value.get('images', []) if item.get('url')]
+            if not urls:
+                task['status'] = 'failed'; self.store.put('media_task', task_id, task)
+                fail('IMAGE_RESULT', '硅基流动没有返回图片地址')
+            task.update(urls=urls, status='downloading'); self.store.put('media_task', task_id, task)
+        elif task.get('status') == 'requesting':
+            fail('MEDIA_UNCERTAIN', '上次生图请求在保存结果前中断，不能自动重复付费请求；请确认后重试')
+        body, _, _ = await self.gateway_media_bytes(urls[0])
+        if len(body) > 15_000_000:
+            fail('RESOURCE_TOO_LARGE', '图片超过大小限制')
+        from PIL import Image
+        try:
+            with Image.open(io.BytesIO(body)) as image:
+                if image.width * image.height > 24_000_000:
+                    fail('IMAGE_DIMENSIONS', '图片像素超过限制')
+                image.verify()
+            with Image.open(io.BytesIO(body)) as image:
+                mime, actual_width, actual_height = Image.MIME.get(image.format), image.width, image.height
+        except (OSError, ValueError):
+            fail('IMAGE_FORMAT', '图片服务结果不是可读取的完整图片')
+        satisfied = (actual_width, actual_height) == (width, height)
+        media = self.save_media(stage_id, body, mime, {'width': actual_width, 'height': actual_height,
+                                'prompt': prompt, 'provider': 'siliconflow', 'model': model,
+                                'logicalSize': size, 'requestedSize': image_size,
+                                'providerSize': f'{actual_width}x{actual_height}', 'requestSatisfied': satisfied})
+        if not satisfied:
+            media.update(status='partial', issues=[{'code': 'IMAGE_SIZE_MISMATCH',
+                'message': f'请求 {image_size}，实际生成 {actual_width}x{actual_height}，图片已保存但尺寸要求未满足'}])
+            self.store.put('media', media['id'], media)
+        task.update(status='ready', mediaId=media['id']); self.store.put('media_task', task_id, task)
+        return media
+
     async def bailian_image(self, stage_id, prompt, size, operation_id):
         config=settings.image
         model, base = config['model'], config['baseUrl'].rstrip('/')
@@ -492,25 +574,26 @@ class Providers:
         return media
 
     def voices(self):
-        if settings.bailian_tts_model not in TTS_MODELS:
-            fail('TTS_MODEL', '当前模型没有已核对的预设音色目录；请使用 qwen3-tts-flash 系列 HTTP 模型')
+        config = settings.tts
         voices = []
-        for voice, name in VOICES.items():
-            if settings.bailian_tts_model not in VOICE_MODELS[voice]:
-                continue
-            entry = {'id':voice, 'voiceId':voice,'name':name, 'models':sorted(VOICE_MODELS[voice]),'compatible':True,'sampleVerified':False}
-            sample = self.store.find('voice_sample', digest([settings.bailian_base_url, settings.bailian_tts_model, voice]))
+        for voice, name in voice_catalog().items():
+            entry = {'id':voice, 'voiceId':voice, 'name':name, 'models':[config['model']],
+                     'compatible':True, 'sampleVerified':False}
+            sample = self.store.find('voice_sample', digest([config['baseUrl'], config['model'], voice]))
             media = self.store.find('media', sample['mediaId']) if sample else None
             if media and (settings.data_dir / 'media' / media['file']).is_file():
-                entry.update(sampleAudioId=media['id'], verifiedAt=sample['verifiedAt'],sampleVerified=True)
+                entry.update(sampleAudioId=media['id'], verifiedAt=sample['verifiedAt'], sampleVerified=True)
             voices.append(entry)
-        return {'model': settings.bailian_tts_model,
-                'voices': voices,
-                'catalog': '阿里官方文档的内置兼容子集（非实时查询接口）', 'reference': VOICE_REFERENCE}
+        if config['provider'] == 'bailian':
+            catalog, reference = '阿里官方文档的内置兼容子集（非实时查询接口）', VOICE_REFERENCE
+        else:
+            catalog, reference = '硅基流动 CosyVoice2 系统预置音色', SILICONFLOW_VOICE_REFERENCE
+        return {'model': config['model'], 'voices': voices, 'catalog': catalog, 'reference': reference}
 
     async def tts(self, stage_id, text, teacher, signature, *, force=False, on_state=None):
-        if not settings.bailian_api_key:
-            fail('MISSING_CONFIG', '请配置 BAILIAN_API_KEY')
+        config = settings.tts
+        if not config['apiKey']:
+            fail('MISSING_CONFIG', '请配置 SILICONFLOW_API_KEY')
         validate_teacher(teacher)
         if len(text) > 600:
             fail('SPEECH_LENGTH', '单段讲稿超过 600 字，请拆成多个 speech 动作')
@@ -521,32 +604,48 @@ class Providers:
                 media = self.store.find('media', task['mediaId'])
                 if media and (settings.data_dir / 'media' / media['file']).is_file():
                     return media
-            if not task.get('url'):
-                fail('MEDIA_UNCERTAIN', '上次语音请求未保存结果地址，不能自动重复付费请求；确认后可显式 force 重试')
+            if not task.get('url') and not task.get('bodyFile'):
+                fail('MEDIA_UNCERTAIN', '上次语音请求未保存结果，不能自动重复付费请求；确认后可显式 force 重试')
         else:
             task = {'id':task_id,'stageId':stage_id,'kind':'tts','signature':signature,'status':'requesting'}
             self.store.put('media_task', task_id, task)
             if on_state: on_state('requesting')
-            value = await self.request('POST', settings.bailian_base_url.rstrip('/') + '/api/v1/services/aigc/multimodal-generation/generation', headers={'Authorization':'Bearer ' + settings.bailian_api_key}, json={'model': teacher.model, 'input': {'text':text,'voice':teacher.voice,'language_type':teacher.language}})
-            task['url'] = value.get('output',{}).get('audio',{}).get('url')
-            task['expiresAt'] = value.get('output',{}).get('audio',{}).get('expires_at')
+            if config['provider'] == 'bailian':
+                value = await self.request('POST', config['baseUrl'].rstrip('/') + '/api/v1/services/aigc/multimodal-generation/generation', headers={'Authorization':'Bearer ' + config['apiKey']}, json={'model': teacher.model, 'input': {'text':text,'voice':teacher.voice,'language_type':teacher.language}})
+                task['url'] = value.get('output',{}).get('audio',{}).get('url')
+                task['expiresAt'] = value.get('output',{}).get('audio',{}).get('expires_at')
+            else:
+                # CosyVoice2 preset voices are addressed as "model:voice" and audio streams back as binary.
+                body = await self.request_audio(config['baseUrl'].rstrip('/') + '/audio/speech',
+                    headers={'Authorization':'Bearer ' + config['apiKey'], 'Content-Type':'application/json'},
+                    json={'model': teacher.model, 'input': text, 'voice': teacher.model + ':' + teacher.voice,
+                          'response_format': 'wav', 'speed': 1.0})
+                output = settings.data_dir / 'media-results'
+                output.mkdir(parents=True, exist_ok=True)
+                temp = output / (task_id + '.partial'); temp.write_bytes(body)
+                temp.replace(output / (task_id + '.bin'))
+                task['bodyFile'] = task_id + '.bin'
             task['status'] = 'downloading'
             self.store.put('media_task', task_id, task)
-        url = task.get('url')
-        if not url:
-            fail('TTS_RESULT', '百炼没有返回音频 URL')
         if on_state: on_state('downloading')
-        body, _, _ = await self.bailian_media_bytes(url)
-        body = normalize_bailian_wav(body)
+        if config['provider'] == 'bailian':
+            url = task.get('url')
+            if not url:
+                fail('TTS_RESULT', '百炼没有返回音频 URL')
+            body, _, _ = await self.bailian_media_bytes(url)
+        else:
+            body = (settings.data_dir / 'media-results' / task['bodyFile']).read_bytes()
+        # Streaming TTS writes a placeholder data-chunk length; the HTTP body carries the real size.
+        body = normalize_streaming_wav(body)
         try:
             with wave.open(io.BytesIO(body), 'rb') as audio:
                 channels, width, rate, count = audio.getnchannels(), audio.getsampwidth(), audio.getframerate(), audio.getnframes()
                 frames = audio.readframes(count)
                 if audio.getcomptype() != 'NONE' or not channels or not rate or not count or len(frames) != count * channels * width:
-                    fail('TTS_FORMAT', '百炼返回的 WAV 不完整或格式不受支持，未绑定音频')
+                    fail('TTS_FORMAT', '语音服务返回的 WAV 不完整或格式不受支持，未绑定音频')
         except (wave.Error, EOFError):
-            fail('TTS_FORMAT', '百炼未返回有效 WAV，未绑定音频')
-        # Qwen3 HTTP has no guaranteed rate parameter. Local WAV playback rate is explicit.
+            fail('TTS_FORMAT', '语音服务未返回有效 WAV，未绑定音频')
+        # Provider speed is unreliable across models; playback rate is applied to the WAV itself.
         output = io.BytesIO()
         with wave.open(output, 'wb') as audio:
             audio.setnchannels(channels)
@@ -559,5 +658,6 @@ class Providers:
         media = self.save_media(stage_id, output.getvalue(), 'audio/wav', {'signature':signature,'duration':duration,'model':teacher.model,'voice':teacher.voice,'speedMode':'wav-rate'})
         task.update(status='ready', mediaId=media['id'])
         task.pop('url', None)
+        task.pop('bodyFile', None)
         self.store.put('media_task', task_id, task)
         return media

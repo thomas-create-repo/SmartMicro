@@ -10,7 +10,7 @@ from backend.classroom_models import NewClassroom, ClassroomCommand, ClassroomAc
 from backend.classroom_runtime import ClassroomRuntime
 from backend.classroom_tools import tool_schemas, available_tool_names, capability_instructions
 from backend.classrooms import Classrooms
-from backend.config import Settings
+from backend.config import Settings, settings
 from backend.courses import Courses, DomainError
 from backend.models import Stage, Scene, Plan, PlanPage, Teacher, digest
 from backend.store import Store
@@ -115,6 +115,7 @@ class ToolPolicyTests(unittest.TestCase):
 class ClassroomTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.temp = tempfile.TemporaryDirectory()
+        self.tts_provider = patch.object(settings, 'tts_provider', 'bailian'); self.tts_provider.start()
         self.config = LocalSettings(_env_file=None, test_dir=Path(self.temp.name))
         self.store = Store(Path(self.temp.name) / 'store.sqlite3')
         self.courses = Courses(self.store)
@@ -141,6 +142,7 @@ class ClassroomTests(unittest.IsolatedAsyncioTestCase):
     async def asyncTearDown(self):
         await self.runtime.close()
         self.store.close()
+        self.tts_provider.stop()
         self.temp.cleanup()
 
     async def state(self, expected):

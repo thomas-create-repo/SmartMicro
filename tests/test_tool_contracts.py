@@ -33,6 +33,7 @@ def classroom():
 class Contracts(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.temp=tempfile.TemporaryDirectory();self.patch=patch('backend.config.ROOT',Path(self.temp.name));self.patch.start()
+        self.tts_provider=patch.object(settings,'tts_provider','bailian');self.tts_provider.start()
         shutil.copytree(ROOT/'skills',Path(self.temp.name)/'skills')
         self.store=Store(Path(self.temp.name)/'test.sqlite3');self.c=Courses(self.store);self.p=Providers(self.store)
         self.stage=classroom();self.store.put('stage',self.stage.id,self.stage.model_dump())
@@ -44,7 +45,7 @@ class Contracts(unittest.IsolatedAsyncioTestCase):
         self.n=Narration(self.c,self.p);self.i=Inspection(self.c,self.p);self.t=Tools(self.c,self.p,self.i,self.n)
         await self.t.call(self.sid,self.run,'read-fixture','read_stage',{'stageId':self.stage.id})
     async def asyncTearDown(self):
-        await self.n.close();await self.p.close();self.store.close();self.patch.stop();self.temp.cleanup()
+        await self.n.close();await self.p.close();self.store.close();self.tts_provider.stop();self.patch.stop();self.temp.cleanup()
     async def call(self,name,args,id=None):return await self.t.call(self.sid,self.run,id or name,name,args)
 
     def test_schema_rejects_ambiguous_and_fabricated_inputs(self):
