@@ -82,7 +82,7 @@ function Formula({ text }: { text: string }) {
   }, [text]);
   return <div ref={ref} />;
 }
-function VisualElement({ element: e }: { element: Element }) {
+export function VisualElement({ element: e }: { element: Element }) {
   const style: CSSProperties = {
     position: 'absolute',
     left: e.x,

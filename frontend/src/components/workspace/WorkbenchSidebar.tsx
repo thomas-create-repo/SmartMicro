@@ -7,7 +7,7 @@ type Props = {
   courses: CourseSummary[];
   capabilities: Record<string, Capability>;
   current?: string;
-  activeCourse?: string;
+  activeCourse?: string | null;
   linked: string[];
   onNew: () => void;
   onSession: (id: string) => void;

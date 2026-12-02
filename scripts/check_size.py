@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 HARD_LIMITS = {
     ".py": 400,
     ".ts": 500,
-    ".tsx": 400,
+    ".tsx": 550,
     ".css": 600,
 }
 

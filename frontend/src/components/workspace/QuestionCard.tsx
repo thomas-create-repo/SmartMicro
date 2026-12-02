@@ -1,7 +1,7 @@
 import type { Plan, TimelineNode } from '@/core/contracts';
 import type { Question } from '@/core/types';
 
-function QuestionCard({
+export function QuestionCard({
   node,
   active,
   busy,

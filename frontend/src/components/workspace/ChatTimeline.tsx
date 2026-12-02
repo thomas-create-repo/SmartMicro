@@ -7,6 +7,7 @@ import type { TimelineNode } from '@/core/contracts';
 import type { Session } from '@/core/types';
 import { statusNames } from '@/core/types';
 import { Icon } from '@/components/ui/Icon';
+import { ToolCard } from '@/components/ui/ToolCard';
 import { QuestionCard } from '@/components/workspace/QuestionCard';
 import { ReasoningCard } from '@/components/workspace/ReasoningCard';
 import { ToolGroup } from '@/components/workspace/ToolGroup';

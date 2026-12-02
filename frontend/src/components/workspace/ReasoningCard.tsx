@@ -8,7 +8,7 @@ import { Icon } from '@/components/ui/Icon';
 
 const math = createMathPlugin({ singleDollarTextMath: true });
 
-function ReasoningCard({ node }: { node: TimelineNode }) {
+export function ReasoningCard({ node }: { node: TimelineNode }) {
   const [open, setOpen] = useState(() => localStorage.getItem('reasoningExpanded:' + node.id) !== 'false');
   const text = String(node.data.text || ''),
     streaming = node.status === 'streaming';

@@ -4,7 +4,7 @@ import type { TimelineNode } from '@/core/contracts';
 import { Icon } from '@/components/ui/Icon';
 import { ToolCard } from '@/components/ui/ToolCard';
 
-function ToolGroup({ nodes }: { nodes: TimelineNode[] }) {
+export function ToolGroup({ nodes }: { nodes: TimelineNode[] }) {
   const [open, setOpen] = useState(
     () => nodes.map((n) => localStorage.getItem('group:' + n.id)).find((v) => v !== null) !== 'false',
   );
