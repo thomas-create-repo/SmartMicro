@@ -11,7 +11,7 @@
 - [x] Phase 4 前端拆目录：`app`、`components`、`core`、`styles`、`typings`，统一 `@/` 别名。
 - [ ] Phase 3 Repository 与租户缝：网关已不直接访问 store，`Scope` 已贯穿 container/store/service；Repository 拆分尚未落地。
 - [x] Phase 5 契约与 CI 质量门：契约生成校验与 GitHub Actions 已接入。
-- [x] 前端大组件与 CSS 已全部低于预算；`Classroom`/`Player` 控制器仍可继续抽 hook。
+- [x] 前端大组件与 CSS 已全部低于预算；`Classroom`/`Player` 控制器已抽成 `core/classroom/` hooks，视图组件只负责渲染。
 
 ## 一、四条规则怎么落地
 

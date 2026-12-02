@@ -22,7 +22,7 @@ SmartMicro/
 │   └── src/
 │       ├── app/              # App、入口、Preview 页面
 │       ├── components/       # ui / workspace / classroom
-│       ├── core/             # api、audio、bridge、contracts、workbench hooks
+│       ├── core/             # api、audio、bridge、contracts、classroom/、workbench/
 │       ├── styles/
 │       └── typings/
 ├── contracts/                # 共享 JSON Schema 与生成的 TypeScript 类型
