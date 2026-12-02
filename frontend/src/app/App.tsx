@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import type { Stage, WorkbenchEvent } from '@/core/contracts';
 import { api } from '@/core/api';
 import { useTimeline } from '@/core/workbench/useTimeline';
-import { SessionSidebar } from '@/components/workspace/SessionSidebar';
+import { WorkbenchSidebar } from '@/components/workspace/WorkbenchSidebar';
 import { WorkspaceShell } from '@/components/workspace/WorkspaceShell';
-import { ChatTimeline } from '@/components/workspace/ChatTimeline';
-import { CoursePane, readPane, writePane, type CoursePaneHandle } from '@/components/workspace/CoursePane';
+import { WorkbenchChat } from '@/components/workspace/WorkbenchChat';
+import { readPane, writePane, type CoursePaneHandle } from '@/components/workspace/CoursePane';
+import { WorkbenchCourse } from '@/components/workspace/WorkbenchCourse';
 import { audioController } from '@/core/audio';
+import { applyWorkbenchEvent } from '@/core/workbench/events';
 import { readPendingMessage, type PendingMessage } from '@/core/workbench/pendingMessage';
 import type { Capability, CourseSummary, Session, SessionSummary } from '@/core/types';
 export function App() {
@@ -175,53 +177,19 @@ export function App() {
       acceptStage(course, false, !manualPreview.current && newCourses.current.has(id));
     void refresh().catch((e) => setError(String(e)));
   }
-  function event(event: WorkbenchEvent) {
-    const d = event.data as Record<string, any>;
-    if (event.sessionId !== active.current) return;
-    watermark.current = Math.max(watermark.current, event.seq);
-    if (event.kind === 'run_started' && sessionRef.current)
-      acceptSession({
-        ...sessionRef.current,
-        state: 'running',
-        runId: d.runId,
-        operation: { kind: 'agent', id: d.runId },
-      });
-    if (event.kind === 'question' && sessionRef.current)
-      acceptSession({ ...sessionRef.current, state: 'waiting_for_user', pendingQuestion: d as any });
-    if (event.kind === 'question_answered' && sessionRef.current)
-      acceptSession({ ...sessionRef.current, pendingQuestion: null });
-    if (event.source === 'pi' && event.kind === 'tool_execution_end' && d.toolName === 'check_scene')
-      void refresh().catch((e) => setError(String(e)));
-    if (event.source === 'workbench') {
-      if (event.kind === 'run_started') setWorkbench('制作运行已启动');
-      if (event.kind === 'course_created') {
-        newCourses.current.add(d.stageId);
-        setWorkbench(`已建立 ${d.title} · 等待页面保存`);
-      }
-      if (event.kind === 'course_updated')
-        setWorkbench(`${d.title || d.stageId} · 已保存 ${d.sceneCount ?? 0} 页 · 版本 ${d.revision}`);
-      if (event.kind === 'user_operation')
-        setWorkbench(
-          `${courses.find((c) => c.id === d.stageId)?.title || d.stageId || ''} · ${d.label || '手动操作'} · ${d.status}${d.segments ? ` · ${d.segments.filter((s: any) => s.status === 'ready' || s.status === 'reused').length}/${d.segments.length} 段已保存` : ''}`,
-        );
-      if (event.kind === 'message_submitted') setWorkbench('消息已接收，等待 SDK 开始处理');
-      if (event.kind === 'run_settled')
-        setWorkbench(
-          d.state === 'waiting_for_user'
-            ? '等待你的决定'
-            : d.courses?.length
-              ? `本轮执行结束 · ${d.courses.map((c: any) => `${c.title}：${(c.taskReady ?? c.ready) ? '任务完成' : `${c.outstanding.length} 项待处理`}${c.courseReady === false ? ` · 整课仍有 ${c.courseOutstandingCount ?? '其他'} 项待完善` : ''}`).join('；')}`
-              : `本轮执行结束${d.outstanding?.length ? ` · ${d.outstanding.length} 项待完善` : ''}`,
-        );
-      if (['run_failed', 'run_cancelled', 'interrupted'].includes(event.kind))
-        setWorkbench(d.error || d.message || '制作已停止，已保存成果保留');
-    }
-    if (['course_created', 'course_updated'].includes(event.kind) && d.stageId)
-      void updateCourse(d.stageId).catch((e) => setError(String(e)));
-    else if (
-      ['question', 'run_settled', 'run_failed', 'run_cancelled', 'interrupted', 'user_operation'].includes(event.kind)
-    )
-      void refresh().catch((e) => setError(String(e)));
+  function event(value: WorkbenchEvent) {
+    applyWorkbenchEvent(value, {
+      activeSessionId: () => active.current,
+      watermark,
+      sessionRef,
+      acceptSession,
+      refresh,
+      updateCourse,
+      courses,
+      newCourses: newCourses.current,
+      setWorkbench,
+      setError,
+    });
   }
   const timeline = useTimeline(session?.id, event, setError);
   useEffect(() => {
@@ -342,7 +310,7 @@ export function App() {
         localStorage.setItem('showSidebar', String(!showSidebar));
       }}
       sidebar={
-        <SessionSidebar
+        <WorkbenchSidebar
           sessions={sessions}
           courses={courses}
           capabilities={capabilities}
@@ -359,73 +327,33 @@ export function App() {
         />
       }
       chat={
-        <>
-          <div className="course-context-bar">
-            <label>
-              当前预览{' '}
-              <select
-                aria-label="当前预览课程"
-                value={session?.activeStageId || ''}
-                onChange={(e) =>
-                  requestNavigation(() => void selectCourse(e.target.value).catch((e) => setError(String(e))))
-                }
-              >
-                <option value="" disabled>
-                  尚未选择课程
-                </option>
-                {courses
-                  .filter((c) => session?.linkedStageIds.includes(c.id))
-                  .map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.title}
-                    </option>
-                  ))}
-              </select>
-            </label>
-            <span>直接说出课程名称与修改要求</span>
-          </div>
-          {pending && !busy && (
-            <div className="pending-message" role="status">
-              <div>
-                <strong>上一条消息待确认</strong>
-                <p>{pending.text || '确认课程方案'}</p>
-                <small>重试会发送原消息，保留发送时的课程提示。放弃仅停止本地重试，已接收的任务仍可继续运行。</small>
-              </div>
-              <div>
-                <button disabled={busy} onClick={() => void send(false, undefined, pending)}>
-                  重试原消息
-                </button>
-                <button disabled={busy} onClick={discardPending}>
-                  放弃重试
-                </button>
-              </div>
-            </div>
-          )}
-          <ChatTimeline
-            nodes={timeline.nodes}
-            session={session}
-            input={input}
-            onInput={changeInput}
-            onSend={(approve, text) => void send(approve, text)}
-            onStop={() =>
-              session?.runId &&
-              void api(`/api/runs/${session.runId}/cancel`, { method: 'POST', body: '{}' }).catch((e) =>
-                setError(String(e)),
-              )
-            }
-            busy={busy || !!pending}
-            error={error}
-            before={timeline.before}
-            loading={timeline.loading}
-            older={timeline.older}
-            followToken={followToken}
-            workbench={workbench}
-          />
-        </>
+        <WorkbenchChat
+          courses={courses}
+          session={session}
+          pending={pending}
+          busy={busy}
+          input={input}
+          error={error}
+          timeline={timeline}
+          followToken={followToken}
+          workbench={workbench}
+          onSelectCourse={(value) =>
+            requestNavigation(() => void selectCourse(value).catch((e) => setError(String(e))))
+          }
+          onRetry={() => void send(false, undefined, pending ?? undefined)}
+          onDiscard={discardPending}
+          onInput={changeInput}
+          onSend={(approve, text) => void send(approve, text)}
+          onStop={() =>
+            session?.runId &&
+            void api(`/api/runs/${session.runId}/cancel`, { method: 'POST', body: '{}' }).catch((e) =>
+              setError(String(e)),
+            )
+          }
+        />
       }
       course={
-        <CoursePane
-          key={stage?.id || 'empty'}
+        <WorkbenchCourse
           ref={coursePane}
           stage={stage}
           session={session}

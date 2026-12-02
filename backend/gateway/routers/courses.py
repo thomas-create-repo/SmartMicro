@@ -38,7 +38,7 @@ async def regenerate_tts(stage_id: str, scene_id: str, args: NarrationRequest, c
 
 @router.get("/api/narration-jobs/{job_id}")
 async def narration_job(job_id: str, container: ContainerDep):
-    return container.narration.job(job_id)
+    return container.sessions.narration_job(job_id)
 
 
 @router.get("/api/courses")
