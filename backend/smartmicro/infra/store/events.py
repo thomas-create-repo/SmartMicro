@@ -92,12 +92,13 @@ class StoreEventsMixin:
 
     def timeline(self, session, before=None, limit=50):
         maximum = self.db.execute("SELECT COALESCE(MAX(seq),0) FROM events WHERE session=?", (session,)).fetchone()[0]
-        entries = self.db.execute(
-            "SELECT body FROM timeline WHERE session=? AND first_seq<? ORDER BY first_seq DESC LIMIT ?",
-            (session, before if before is not None else maximum + 1, max(1, min(limit, 100)) + 1),
-        ).fetchall()
+        entries = self.timeline_repo.page(
+            session,
+            before if before is not None else maximum + 1,
+            max(1, min(limit, 100)) + 1,
+        )
         more = len(entries) > limit
-        nodes = [json.loads(row[0]) for row in entries[:limit]][::-1]
+        nodes = entries[:limit][::-1]
         for node in nodes:
             node.setdefault("source", "legacy")
         return {
@@ -138,9 +139,8 @@ class StoreEventsMixin:
             if projection.get("timeline"):
                 event["timeline"] = projection["timeline"]
         for node_id, event in last.items():
-            row = self.db.execute("SELECT body FROM timeline WHERE session=? AND id=?", (session, node_id)).fetchone()
-            if row:
-                node = json.loads(row[0])
+            node = self.timeline_repo.get(session, node_id)
+            if node:
                 node.setdefault("source", "legacy")
                 event["timeline"].append(node)
         return entries

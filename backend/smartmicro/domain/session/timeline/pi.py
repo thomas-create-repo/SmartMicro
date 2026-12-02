@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 from datetime import datetime
 
 from .legacy import project_legacy
@@ -16,10 +15,10 @@ def project(store, event):
     changed = []
 
     def node(key, category, updates, status="completed", append=False):
-        row = store.db.execute("SELECT body FROM timeline WHERE session=? AND id=?", (sid, key)).fetchone()
+        prior = store.timeline_repo.get(sid, key)
         value = (
-            json.loads(row[0])
-            if row
+            prior
+            if prior
             else {
                 "id": key,
                 "source": "pi",
@@ -38,10 +37,7 @@ def project(store, event):
             updates = {**updates, "text": value["data"].get("text", "") + updates.get("text", "")}
         value["data"].update(updates)
         value.update(lastSeq=seq, updatedAt=event["createdAt"], status=status)
-        store.db.execute(
-            "INSERT INTO timeline VALUES (?,?,?,?,?) ON CONFLICT(session,id) DO UPDATE SET last_seq=excluded.last_seq,body=excluded.body",
-            (sid, key, value["firstSeq"], seq, json.dumps(value, ensure_ascii=False)),
-        )
+        store.timeline_repo.save(sid, key, value)
         changed.append(value)
         return value
 
@@ -49,11 +45,10 @@ def project(store, event):
         # Workbench can annotate delivery/answer/interruption, never invent an Agent result.
         if kind == "question_answered":
             key = "question:" + body["questionId"]
-            if store.db.execute("SELECT 1 FROM timeline WHERE session=? AND id=?", (sid, key)).fetchone():
+            if store.timeline_repo.get(sid, key):
                 node(key, "question", body, "answered")
         if kind in ("run_failed", "run_cancelled", "interrupted"):
-            for row in store.db.execute("SELECT body FROM timeline WHERE session=?", (sid,)).fetchall():
-                item = json.loads(row[0])
+            for item in store.timeline_repo.list(sid):
                 if (
                     item.get("source") == "pi"
                     and (not run or item["runId"] == run)
@@ -117,8 +112,8 @@ def project(store, event):
             )
         elif subtype.startswith("toolcall_") and body.get("toolCallId"):
             key = tool_key(body["toolCallId"])
-            prior = store.db.execute("SELECT body FROM timeline WHERE session=? AND id=?", (sid, key)).fetchone()
-            count = (json.loads(prior[0])["data"].get("argumentChars", 0) if prior else 0) + body.get("deltaChars", 0)
+            prior = store.timeline_repo.get(sid, key)
+            count = (prior["data"].get("argumentChars", 0) if prior else 0) + body.get("deltaChars", 0)
             data = {
                 "name": body["toolName"],
                 "phase": "ready" if subtype == "toolcall_end" else "preparing",
@@ -161,8 +156,8 @@ def project(store, event):
                 )
             elif c["type"] == "toolCall":
                 key = tool_key(c["id"])
-                row = store.db.execute("SELECT body FROM timeline WHERE session=? AND id=?", (sid, key)).fetchone()
-                if not row or json.loads(row[0])["status"] == "streaming":
+                prior = store.timeline_repo.get(sid, key)
+                if not prior or prior["status"] == "streaming":
                     store.capture_tool({**event, "data": {**body, "toolCallId": c["id"]}}, parameters=c["arguments"])
                     node(
                         key,
@@ -175,8 +170,7 @@ def project(store, event):
                         },
                         "streaming",
                     )
-        for row in store.db.execute("SELECT body FROM timeline WHERE session=?", (sid,)).fetchall():
-            item = json.loads(row[0])
+        for item in store.timeline_repo.list(sid):
             if item["messageId"] == mid and item["kind"] == "reasoning" and item["status"] == "streaming":
                 node(item["id"], "reasoning", {}, status)
     elif kind.startswith("tool_execution_"):
@@ -199,8 +193,8 @@ def project(store, event):
                 "running",
             )
         elif kind == "tool_execution_update":
-            row = store.db.execute("SELECT body FROM timeline WHERE session=? AND id=?", (sid, key)).fetchone()
-            if row and json.loads(row[0])["data"].get("phase") == "finished":
+            prior = store.timeline_repo.get(sid, key)
+            if prior and prior["data"].get("phase") == "finished":
                 return changed
             node(key, "tool", {"name": name, "progress": body.get("partialResult")}, "running")
         elif kind == "tool_execution_end":
@@ -208,8 +202,7 @@ def project(store, event):
             detail = result.get("details") or {}
             data = detail.get("data")
             store.capture_tool(event, result=result)
-            row = store.db.execute("SELECT body FROM timeline WHERE session=? AND id=?", (sid, key)).fetchone()
-            prior = json.loads(row[0]) if row else None
+            prior = store.timeline_repo.get(sid, key)
             ended = datetime.fromisoformat(event["createdAt"])
             started = datetime.fromisoformat(prior["data"].get("executingAt", prior["createdAt"])) if prior else ended
             err = (

@@ -103,10 +103,9 @@ class SessionService:
     def tool_details(self, sid: str, node_id: str) -> dict:
         store = self.store
         store.get("session", sid)
-        row = store.db.execute("SELECT body FROM timeline WHERE session=? AND id=?", (sid, node_id)).fetchone()
-        if not row:
+        node = store.timeline_repo.get(sid, node_id)
+        if not node:
             raise KeyError("工具调用不存在")
-        node = json.loads(row[0])
         if node["kind"] != "tool" or not node.get("runId") or not node.get("toolCallId"):
             fail("TOOL_DETAILS_UNAVAILABLE", "此记录没有工具调用详情")
         if node.get("source") == "pi":

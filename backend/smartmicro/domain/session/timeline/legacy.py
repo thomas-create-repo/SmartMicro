@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 from datetime import datetime
 
 
@@ -15,9 +14,9 @@ def project_legacy(store, event):
     changed = []
 
     def node(key, category, updates, status="completed", append=False):
-        prior = store.db.execute("SELECT body FROM timeline WHERE session=? AND id=?", (sid, key)).fetchone()
+        prior = store.timeline_repo.get(sid, key)
         value = (
-            json.loads(prior[0])
+            prior
             if prior
             else {
                 "id": key,
@@ -46,10 +45,7 @@ def project_legacy(store, event):
                     * 1000
                 ),
             )
-        store.db.execute(
-            "INSERT INTO timeline VALUES (?,?,?,?,?) ON CONFLICT(session,id) DO UPDATE SET last_seq=excluded.last_seq,body=excluded.body",
-            (sid, key, value["firstSeq"], seq, json.dumps(value, ensure_ascii=False)),
-        )
+        store.timeline_repo.save(sid, key, value)
         changed.append(value)
         return value
 
@@ -74,8 +70,7 @@ def project_legacy(store, event):
             kind == "reasoning_delta",
         )
     elif kind in ("text_finished", "assistant_finished"):
-        for row in store.db.execute("SELECT body FROM timeline WHERE session=? ORDER BY first_seq", (sid,)).fetchall():
-            item = json.loads(row[0])
+        for item in store.timeline_repo.list(sid):
             if (
                 item["kind"] in ("assistant", "reasoning")
                 and item["status"] == "streaming"
@@ -149,8 +144,7 @@ def project_legacy(store, event):
             if kind == "run_failed"
             else "completed"
         )
-        for row in store.db.execute("SELECT body FROM timeline WHERE session=? ORDER BY first_seq", (sid,)).fetchall():
-            item = json.loads(row[0])
+        for item in store.timeline_repo.list(sid):
             if item["status"] in ("running", "streaming") and (
                 item["kind"] in ("tool", "assistant", "reasoning") or item["data"].get("phase") == "compaction"
             ):
