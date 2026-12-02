@@ -2,6 +2,7 @@ import type { MutableRefObject, RefObject } from 'react';
 
 import type { ClassroomEvent, ClassroomSession, PlaybackCursor, Stage } from '@/core/contracts';
 
+import type { ExitPrompt } from '@/core/classroom/classroomTypes';
 import type { Grade, PlayerHandle } from '@/core/classroom/playerTypes';
 
 import { DialogueHistory } from './DialogueHistory';
@@ -21,12 +22,7 @@ const STATES: Record<string, string> = {
   version_conflict: '课件已更新',
 };
 
-export type ExitPrompt = {
-  label: string;
-  dialogueId: string | null;
-  generation: number;
-  resolve: (answer: boolean) => void;
-};
+export type { ExitPrompt } from '@/core/classroom/classroomTypes';
 
 type PlaybackControl = { label: string; disabled?: boolean; onClick: () => void };
 
