@@ -2,8 +2,10 @@ import type { MutableRefObject, RefObject } from 'react';
 
 import type { ClassroomEvent, ClassroomSession, PlaybackCursor, Stage } from '@/core/contracts';
 
+import type { Grade, PlayerHandle } from '@/core/classroom/playerTypes';
+
 import { DialogueHistory } from './DialogueHistory';
-import { Player, type Grade, type PlayerHandle } from './Player';
+import { Player } from './Player';
 
 const STATES: Record<string, string> = {
   paused: '等待开始',

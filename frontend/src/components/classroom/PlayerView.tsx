@@ -3,7 +3,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import type { QuizContent, Scene, Stage } from '@/core/contracts';
 import type { SimulationBridge } from '@/core/bridge';
 
-import type { Grade, Learning } from './Player';
+import type { Grade, Learning } from '@/core/classroom/playerTypes';
 import { SceneView } from './SceneView';
 
 type PlayerControl = { current: { bridge?: SimulationBridge } };

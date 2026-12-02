@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ClassroomSession, PlaybackCursor, Stage } from '@/core/contracts';
 import { api } from '@/core/api';
 import { useClassroomEvents } from '@/core/classroom/useClassroomEvents';
-import { emptyCursor, type PlayerHandle, type Grade } from '@/components/classroom/Player';
+import { emptyCursor, type PlayerHandle, type Grade } from '@/core/classroom/playerTypes';
 import { ClassroomView } from '@/components/classroom/ClassroomView';
 import { audioController } from '@/core/audio';
 
