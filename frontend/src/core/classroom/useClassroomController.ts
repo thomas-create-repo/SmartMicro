@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ClassroomSession, PlaybackCursor, Stage } from '@/core/contracts';
+import type { ClassroomSession, Stage } from '@/core/contracts';
 import { api } from '@/core/api';
 import { audioController } from '@/core/audio';
 import { emptyCursor, type Grade, type PlayerHandle } from '@/core/classroom/playerTypes';
 import { browserController } from '@/core/classroom/browserController';
+import { useClassroomCommands } from '@/core/classroom/useClassroomCommands';
 import { useClassroomEvents } from '@/core/classroom/useClassroomEvents';
 import { useExitPrompt } from '@/core/classroom/useExitPrompt';
 
@@ -46,6 +47,14 @@ export function useClassroomController(stage: Stage, onClose: () => void) {
     setSession(value);
   }
   const { exitPrompt, exitPermission, cancelPrompt } = useExitPrompt(current, adopt);
+  const { command, progress, ack } = useClassroomCommands({
+    current,
+    controller,
+    controlReady,
+    setBusy,
+    setError,
+    adopt,
+  });
   async function refresh() {
     if (!current.current) return;
     adopt(await api<ClassroomSession>(`/api/classrooms/${current.current.id}`));
@@ -140,36 +149,6 @@ export function useClassroomController(stage: Stage, onClose: () => void) {
       active = false;
     };
   }, [session?.id, session?.cursor.sceneId, JSON.stringify(session?.attempts)]);
-  async function command(kind: string, extra: Record<string, unknown> = {}) {
-    const s = current.current;
-    if (!s) return;
-    setBusy(true);
-    setError('');
-    try {
-      const value = await api<ClassroomSession>(`/api/classrooms/${s.id}/commands`, {
-        method: 'POST',
-        body: JSON.stringify({ requestId: crypto.randomUUID(), controllerId: controller.current, kind, ...extra }),
-      });
-      controlReady.current = true;
-      adopt(value);
-      return value;
-    } catch (e) {
-      setError(String(e));
-      throw e;
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function progress(cursor: PlaybackCursor, markerId?: string, origin?: ClassroomSession) {
-    const s = origin || current.current;
-    if (!s || !controlReady.current || current.current?.id !== s.id || current.current?.generation !== s.generation)
-      return;
-    const value = await api<ClassroomSession>(`/api/classrooms/${s.id}/progress`, {
-      method: 'POST',
-      body: JSON.stringify({ controllerId: controller.current, generation: s.generation, cursor, markerId }),
-    });
-    adopt(value);
-  }
   async function ask() {
     if (busy || !input.trim() || !player.current) return;
     try {
@@ -287,27 +266,6 @@ export function useClassroomController(stage: Stage, onClose: () => void) {
       }
     })();
     return false;
-  }
-  async function ack(
-    s: ClassroomSession,
-    pending: Record<string, any>,
-    status: 'completed' | 'failed',
-    result: Record<string, unknown>,
-    instanceId?: string | null,
-  ) {
-    const value = await api<ClassroomSession>(`/api/classrooms/${s.id}/ack`, {
-      method: 'POST',
-      body: JSON.stringify({
-        controllerId: controller.current,
-        generation: s.generation,
-        operationId: pending.operationId,
-        sceneId: pending.sceneId,
-        instanceId: instanceId ?? null,
-        status,
-        result,
-      }),
-    });
-    adopt(value);
   }
   useEffect(() => {
     if (!session || !player.current || !controlReady.current) return;
