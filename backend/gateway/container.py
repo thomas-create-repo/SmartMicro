@@ -1,8 +1,8 @@
 """Explicit application container.
 
 The gateway creates one container per app and hands it to routers through
-FastAPI dependencies. Tests and acceptance scripts may still import the
-compatibility surface in ``backend.app``.
+FastAPI dependencies. Tests and acceptance scripts construct their own
+container instead of relying on import-time globals.
 """
 
 from __future__ import annotations
@@ -42,6 +42,7 @@ class AppContainer:
         self.classroom_runtime = ClassroomRuntime(self.classrooms)
 
     async def close(self) -> None:
+        await self.classroom_runtime.close()
         await self.runtime.close()
         await self.classrooms.close()
         await self.narration.close()

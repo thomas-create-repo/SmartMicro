@@ -1,5 +1,3 @@
-import importlib
-import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,6 +6,8 @@ from unittest.mock import patch
 import httpx
 from test_tool_contracts import classroom
 
+from backend.gateway.container import AppContainer
+from backend.gateway.main import create_app
 from backend.smartmicro.domain.course.models import Action, audio_signature
 from backend.smartmicro.domain.shared.model import digest
 from backend.smartmicro.infra.config import settings
@@ -20,28 +20,21 @@ class ClassroomApiTests(unittest.IsolatedAsyncioTestCase):
         self.patch.start()
         self.tts_provider = patch.object(settings, "tts_provider", "bailian")
         self.tts_provider.start()
-        sys.modules.pop("backend.app", None)
-        self.module = importlib.import_module("backend.app")
-        await self.module.classroom_runtime.initialize()
-        self.store = self.module.store
+        self.container = AppContainer()
+        self.app = create_app(self.container)
+        await self.container.classroom_runtime.initialize()
+        self.store = self.container.store
         self.stage = classroom()
         self.stage.scenes[0].actions.append(
             Action(id="discussion1", type="discussion", topic="为何变化", initiatorId="curious")
         )
         self.store.put("stage", self.stage.id, self.stage.model_dump())
         self.store.put("course_owner", self.stage.id, {"ownerId": "local"})
-        self.client = httpx.AsyncClient(
-            transport=httpx.ASGITransport(app=self.module.app), base_url="http://isolated.test"
-        )
+        self.client = httpx.AsyncClient(transport=httpx.ASGITransport(app=self.app), base_url="http://isolated.test")
 
     async def asyncTearDown(self):
         await self.client.aclose()
-        await self.module.classrooms.close()
-        await self.module.runtime.close()
-        await self.module.narration.close()
-        await self.module.providers.close()
-        self.store.close()
-        sys.modules.pop("backend.app", None)
+        await self.container.close()
         self.tts_provider.stop()
         self.patch.stop()
         self.temp.cleanup()
@@ -110,7 +103,7 @@ class ClassroomApiTests(unittest.IsolatedAsyncioTestCase):
             {"id": "retained", "stageId": "course", "ownerId": "local", "file": "retained.wav", "mime": "audio/wav"},
         )
         session = await self.create()
-        self.module.classrooms.reference_media(session["id"], "retained")
+        self.container.classrooms.reference_media(session["id"], "retained")
         with self.assertRaises(DomainError) as exc:
             self.store.remove_media("retained", media_dir)
         self.assertEqual(exc.exception.code, "MEDIA_REFERENCED")
@@ -141,7 +134,7 @@ class ClassroomApiTests(unittest.IsolatedAsyncioTestCase):
         self.store.put("course_approval", "course", {"planHash": digest(stage.approvedPlan.model_dump())})
         self.store.patch_session(sid, state="running", runId="run")
         self.store.put("run", "run", {"id": "run", "sessionId": sid, "state": "running", "courseTasks": {}})
-        await self.module.runtime.tools.call(sid, "run", "read-current", "read_stage", {"stageId": "course"})
+        await self.container.runtime.tools.call(sid, "run", "read-current", "read_stage", {"stageId": "course"})
         args = {
             "stageId": "course",
             "expectedRevision": 1,
@@ -154,9 +147,9 @@ class ClassroomApiTests(unittest.IsolatedAsyncioTestCase):
                 }
             ],
         }
-        result = await self.module.runtime.tools.call(sid, "run", "patch", "patch_stage", args)
+        result = await self.container.runtime.tools.call(sid, "run", "patch", "patch_stage", args)
         self.assertTrue(result["ok"], result)
-        saved = self.module.courses.stage("course")
+        saved = self.container.courses.stage("course")
         self.assertEqual(saved.scenes[0].actions[0].audioId, speech.audioId)
         self.assertEqual(saved.scenes[0].actions[0].id, speech.id)
         self.assertEqual(saved.scenes[0].actions[-1].topic, "新的讨论")
@@ -190,7 +183,7 @@ class ClassroomApiTests(unittest.IsolatedAsyncioTestCase):
             json={"controllerId": "browser", "requestId": "nav", "kind": "navigate", "cursor": {"sceneId": "s2"}},
         )
         self.assertEqual(response.status_code, 200, response.text)
-        evidence = self.module.classrooms.context(cid)
+        evidence = self.container.classrooms.context(cid)
         self.assertNotIn("answer", evidence["questions"][0])
         self.assertEqual(evidence["attempt"]["status"], "not_submitted")
         response = await self.client.post(
@@ -199,16 +192,16 @@ class ClassroomApiTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(response.status_code, 200, response.text)
         self.assertFalse(response.json()["results"][0]["correct"])
-        self.assertEqual(self.module.classrooms.context(cid)["attempt"]["results"][0]["selected"], "b")
+        self.assertEqual(self.container.classrooms.context(cid)["attempt"]["results"][0]["selected"], "b")
         self.assertFalse(self.store.list("learning_op"))
         resumed = await self.create(requestId="resume-quiz")
         self.assertEqual(resumed["id"], cid)
-        self.assertEqual(self.module.classrooms.context(cid)["attempt"]["results"][0]["selected"], "b")
+        self.assertEqual(self.container.classrooms.context(cid)["attempt"]["results"][0]["selected"], "b")
 
     async def test_course_dialogue_routes_pagination_and_ownership(self):
         room = await self.create()
         cid = room["id"]
-        rooms = self.module.classrooms
+        rooms = self.container.classrooms
         first = rooms.begin_dialogue(cid, "话题一")
         rooms.emit(
             cid, "tool_start", {"name": "read_classroom_context", "parameters": {}}, roundId="r", toolCallId="call"

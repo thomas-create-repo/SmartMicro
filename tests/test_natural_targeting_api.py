@@ -1,8 +1,6 @@
 """Isolated HTTP acceptance; never import the live app with its real data directory."""
 
 import asyncio
-import importlib
-import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,6 +10,8 @@ import httpx
 from test_course_tasks import own
 from test_tool_contracts import classroom
 
+from backend.gateway.container import AppContainer
+from backend.gateway.main import create_app
 from backend.smartmicro.agent.tools.catalog import TOOLS
 from backend.smartmicro.domain.course.service import DomainError
 
@@ -21,11 +21,11 @@ class NaturalApi(unittest.IsolatedAsyncioTestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = patch("backend.smartmicro.infra.config.ROOT", Path(self.tmp.name))
         self.root.start()
-        sys.modules.pop("backend.app", None)
-        self.module = importlib.import_module("backend.app")
-        self.store = self.module.store
-        self.c = self.module.courses
-        self.runtime = self.module.runtime
+        self.container = AppContainer()
+        self.app = create_app(self.container)
+        self.store = self.container.store
+        self.c = self.container.courses
+        self.runtime = self.container.runtime
         self.runtime.run = AsyncMock()
         self.a = classroom()
         self.b = self.a.model_copy(deep=True)
@@ -33,17 +33,11 @@ class NaturalApi(unittest.IsolatedAsyncioTestCase):
         own(self.store, self.a)
         own(self.store, self.b)
         self.sid = self.store.session("course")["id"]
-        self.client = httpx.AsyncClient(
-            transport=httpx.ASGITransport(app=self.module.app), base_url="http://isolated.test"
-        )
+        self.client = httpx.AsyncClient(transport=httpx.ASGITransport(app=self.app), base_url="http://isolated.test")
 
     async def asyncTearDown(self):
         await self.client.aclose()
-        await self.runtime.close()
-        await self.module.narration.close()
-        await self.module.providers.close()
-        self.store.close()
-        sys.modules.pop("backend.app", None)
+        await self.container.close()
         self.root.stop()
         self.tmp.cleanup()
 
@@ -116,8 +110,8 @@ class NaturalApi(unittest.IsolatedAsyncioTestCase):
     async def test_stale_deleted_or_foreign_candidate_stops_before_paid_call(self):
         response = await self.send({"messageId": "request", "text": "给折射课补语音"})
         run = response.json()["runId"]
-        self.module.providers.generate = AsyncMock()
-        self.module.providers.image = AsyncMock()
+        self.container.providers.generate = AsyncMock()
+        self.container.providers.image = AsyncMock()
         self.store.put("stage", "course", {**self.a.model_dump(), "revision": 2})
         await self.verify(run)
         with self.assertRaises(DomainError) as e:
@@ -142,8 +136,8 @@ class NaturalApi(unittest.IsolatedAsyncioTestCase):
                 {"stageId": "course", "expectedRevision": 2, "pageId": "p1", "brief": "重做"},
             )
         self.assertNotIn("courseTasks", self.store.get("run", run))
-        self.module.providers.generate.assert_not_awaited()
-        self.module.providers.image.assert_not_awaited()
+        self.container.providers.generate.assert_not_awaited()
+        self.container.providers.image.assert_not_awaited()
 
     async def test_approval_creation_replay_and_prior_approval_not_scope(self):
         await self.send({"messageId": "plan", "text": "新建一门课"})
@@ -201,7 +195,7 @@ class NaturalApi(unittest.IsolatedAsyncioTestCase):
         await self.verify(run, scene="s1")
         other = self.store.session("course")["id"]
         self.c.claim_course(other, "course", "other-run", "agent")
-        self.module.providers.generate = AsyncMock()
+        self.container.providers.generate = AsyncMock()
         with self.assertRaises(DomainError) as e:
             await self.runtime.tools.call(
                 self.sid,
@@ -211,7 +205,7 @@ class NaturalApi(unittest.IsolatedAsyncioTestCase):
                 {"stageId": "course", "expectedRevision": 1, "pageId": "p1", "brief": "重做"},
             )
         self.assertEqual(e.exception.code, "COURSE_BUSY")
-        self.module.providers.generate.assert_not_awaited()
+        self.container.providers.generate.assert_not_awaited()
 
 
 if __name__ == "__main__":

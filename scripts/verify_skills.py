@@ -10,9 +10,11 @@ from unittest.mock import patch
 
 import uvicorn
 
-from backend import config
+from backend.gateway.container import AppContainer
+from backend.gateway.main import create_app
 from backend.smartmicro.domain.course.models import Plan, PlanPage, Stage, Teacher
 from backend.smartmicro.domain.shared.model import digest
+from backend.smartmicro.infra import config
 from backend.smartmicro.infra.config import ROOT, settings
 from backend.smartmicro.infra.store import now
 
@@ -36,7 +38,9 @@ async def main():
         patch.object(settings, "provider_timeout_seconds", 120),
         patch.object(settings, "max_tool_calls", 20),
     ):
-        from backend.app import app, courses, runtime, store
+        container = AppContainer()
+        app = create_app(container)
+        courses, runtime, store = container.courses, container.runtime, container.store
 
         plan = Plan(
             title="Skill 系统验收：光的反射",

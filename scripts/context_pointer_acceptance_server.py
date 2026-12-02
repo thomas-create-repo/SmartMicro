@@ -8,9 +8,12 @@ import wave
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from backend import config  # noqa: E402
+from backend.gateway.container import AppContainer  # noqa: E402
+from backend.gateway.main import create_app  # noqa: E402
+from backend.smartmicro.infra import config  # noqa: E402
 
 PROJECT = config.ROOT
+(PROJECT / "data").mkdir(exist_ok=True)
 FIXTURE = Path(tempfile.mkdtemp(prefix="context-pointer-", dir=PROJECT / "data"))
 for name in ("frontend", "generators"):
     (FIXTURE / name).symlink_to(PROJECT / name, target_is_directory=True)
@@ -18,8 +21,10 @@ shutil.copytree(PROJECT / "skills", FIXTURE / "skills")
 config.ROOT = FIXTURE
 config.settings.openmaic_port = 8010
 config.settings.openmaic_origin = "http://127.0.0.1:8010"
-from backend import app as service  # noqa: E402
 from backend.smartmicro.domain.course.models import Plan, PlanPage, Scene, Stage, Teacher  # noqa: E402
+
+service = AppContainer()
+app = create_app(service)
 
 
 class ControlledModel:
@@ -155,4 +160,4 @@ print("FIXTURE=" + str(FIXTURE), flush=True)
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run(service.app, host="127.0.0.1", port=8010, access_log=False)
+    uvicorn.run(app, host="127.0.0.1", port=8010, access_log=False)

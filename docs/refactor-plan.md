@@ -9,9 +9,9 @@
 - [x] Phase 1 网关拆包：`gateway/main.py`、`container.py`、routers、middleware、schemas。
 - [x] Phase 2 领域搬包：`smartmicro/domain`、`agent`、`infra`；Python 源文件已全部低于硬上限。
 - [x] Phase 4 前端拆目录：`app`、`components`、`core`、`styles`、`typings`，统一 `@/` 别名。
-- [ ] Phase 3 Repository 与租户缝：路由层仍有少量直接 store 访问。
-- [ ] Phase 5 契约与 CI 质量门：契约生成已验证，CI 尚未接入。
-- [ ] 前端大组件与 CSS 继续拆分：`Classroom`、`Player`、`App`、`CoursePane` 与三个 CSS 文件仍在预算之上。
+- [ ] Phase 3 Repository 与租户缝：网关已不直接访问 store，Repository 与显式 `Scope` 尚未落地。
+- [x] Phase 5 契约与 CI 质量门：契约生成校验与 GitHub Actions 已接入。
+- [x] 前端大组件与 CSS 已全部低于预算；`Classroom`/`Player` 控制器仍可继续抽 hook。
 
 ## 一、四条规则怎么落地
 
@@ -163,7 +163,7 @@ frontend/src/
 - 白名单：`contracts/generated.ts`、`contracts/schema.json`、测试、数据文件、生成产物。
 - `scripts/check_size.py` 在 CI 失败时直接指出文件和行数。
 
-当前必须被拆掉的文件：`classroom_runtime.py` 750、`providers.py` 663、`courses.py` 519、`models.py` 394、`app.py` 381、`classrooms.py` 344、`timeline.py` 321、`store.py` 300。
+当前状态：所有源文件已低于硬上限；`backend/app.py` 兼容层已删除。剩余最大的 Python 文件约 400 行，前端控制器约 540 行。
 
 ## 五、明确不做
 

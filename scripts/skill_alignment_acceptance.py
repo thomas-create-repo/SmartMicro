@@ -9,9 +9,12 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from backend import config
+from backend.gateway.container import AppContainer
+from backend.gateway.main import create_app
+from backend.smartmicro.infra import config
 
 PROJECT = config.ROOT
+(PROJECT / "data").mkdir(exist_ok=True)
 FIXTURE = Path(tempfile.mkdtemp(prefix="skill-alignment-", dir=PROJECT / "data"))
 (FIXTURE / "data").mkdir()
 shutil.copytree(PROJECT / "skills", FIXTURE / "skills")
@@ -23,15 +26,16 @@ config.settings.openmaic_port = 8011
 config.settings.openmaic_origin = "http://127.0.0.1:8011"
 from fastapi.responses import JSONResponse  # noqa: E402
 
-from backend import app as service  # noqa: E402
 from backend.smartmicro.domain.course.models import Plan, PlanPage, Stage, Teacher  # noqa: E402
 from backend.smartmicro.domain.shared.model import digest  # noqa: E402
 from backend.smartmicro.infra.store import now  # noqa: E402
 
 ui_attempts = []
+service = AppContainer()
+app = create_app(service)
 
 
-@service.app.middleware("http")
+@app.middleware("http")
 async def retry_fixture(request, call_next):
     if request.method == "POST" and request.url.path.endswith("/messages"):
         body = json.loads(await request.body())
@@ -203,9 +207,7 @@ async def main():
     import uvicorn
 
     print("FIXTURE=" + str(FIXTURE), flush=True)
-    server = uvicorn.Server(
-        uvicorn.Config(service.app, host="127.0.0.1", port=8011, access_log=False, log_level="warning")
-    )
+    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=8011, access_log=False, log_level="warning"))
     serving = asyncio.create_task(server.serve())
     while not server.started:
         if serving.done():

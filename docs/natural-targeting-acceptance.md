@@ -18,7 +18,7 @@
 | npm run contracts / npm run build | 成功 | Python/Node/React 契约一致，TypeScript 与 Vite 正式构建；仅现有 use-client 和大 chunk 提示 |
 | verify_natural_targeting_migration | 通过 | 36 个旧运行、7 个会话的副本迁移，原文档/媒体/检查/消息/问题/批准/SDK 详情/事件/时间线哈希保留，重复迁移与只读回退 |
 
-SDK fixture 使用真实已安装 AgentSession、订阅、工具循环、会话管理和生产传输；模型流由本地确定性 fixture 注入，媒体由本地合法 WAV 替身生成。它能证明契约与执行链路，不能证明当前供应商自然语言理解质量。API fixture 在 import backend.app 前隔离 ROOT，未连接或修改实时业务数据。
+SDK fixture 使用真实已安装 AgentSession、订阅、工具循环、会话管理和生产传输；模型流由本地确定性 fixture 注入，媒体由本地合法 WAV 替身生成。它能证明契约与执行链路，不能证明当前供应商自然语言理解质量。API fixture 在构造 `AppContainer` 前隔离 ROOT，未连接或修改实时业务数据。
 
 范围反馈已验证：补现有页语音不生成缺失页，不把原本缺失的检查视为本次失效；曾经有效的检查发生指纹变化才纳入新增失效，新生成页面要求检查。局部编辑登记时保存缺项基线，旧无关缺项不自动补作，实际新增问题与有效报告失效仍反馈。只完成语音时 taskReady=true、courseReady=false，工作台不能称整课就绪。续接保持原请求、原范围和 taskId；结束一项不清除其他项。
 

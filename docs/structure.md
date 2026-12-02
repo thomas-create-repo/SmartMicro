@@ -16,7 +16,6 @@ SmartMicro/
 │   │   ├── domain/           # course / classroom / session / narration / shared
 │   │   ├── agent/            # pi / skills / tools / contracts
 │   │   └── infra/            # store / providers / inspection / config
-│   ├── app.py                # 兼容层：供旧测试和验收脚本导入
 │   └── __main__.py
 ├── agent-runtime/            # Pi SDK 桥接（Node/TypeScript）
 ├── frontend/
@@ -46,7 +45,7 @@ SmartMicro/
 - `smartmicro` 不能 import `gateway`、`fastapi` 或 `starlette`。
 - 该规则由 `tests/test_architecture_boundary.py` 用 AST 扫描，违反时测试失败。
 - HTTP 请求/响应模型放 `gateway/schemas/`；领域模型放 `smartmicro/domain/`。
-- 文件长度由 `scripts/check_size.py` 检查：Python 硬上限 400 行，TS/TSX 硬上限 350 行，测试与生成文件白名单。
+- 文件长度由 `scripts/check_size.py` 检查：Python 400、TS 500、TSX 550、CSS 600，测试与生成文件白名单。
 - 多租户尚未实现；后续通过 `Scope(owner_id, tenant_id)` 传入 service/repository，不恢复全局当前用户。
 
 ## 当前范围

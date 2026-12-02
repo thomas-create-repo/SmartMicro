@@ -13,9 +13,11 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from backend import config
+from backend.gateway.container import AppContainer
+from backend.gateway.main import create_app
 from backend.smartmicro.domain.course.models import Action, Stage, audio_signature
 from backend.smartmicro.domain.shared.model import digest
+from backend.smartmicro.infra import config
 from backend.smartmicro.infra.providers import Providers
 from backend.smartmicro.infra.store import Store
 
@@ -126,4 +128,5 @@ if __name__ == "__main__":
     asyncio.run(seed())
     import uvicorn
 
-    uvicorn.run("backend.app:app", host="127.0.0.1", port=8002, access_log=False)
+    container = AppContainer()
+    uvicorn.run(create_app(container), host="127.0.0.1", port=8002, access_log=False)

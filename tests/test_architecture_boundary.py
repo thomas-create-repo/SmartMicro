@@ -22,6 +22,7 @@ BANNED_PREFIXES = (
 )
 
 BANNED_HTTP_IMPORTS = ("backend.smartmicro.infra.store",)
+COMPATIBILITY_IMPORTS = ("backend.app", "backend.config")
 
 
 def _module_name(path: Path) -> str:
@@ -103,6 +104,20 @@ class ArchitectureBoundaryTest(unittest.TestCase):
         self.assertFalse(
             violations,
             "gateway routers/middleware must go through services, not store:\n" + "\n".join(violations),
+        )
+
+    def test_compatibility_imports_are_not_used(self) -> None:
+        violations: list[str] = []
+        for root in (ROOT / "backend", ROOT / "scripts", ROOT / "tests"):
+            for path in sorted(root.rglob("*.py")):
+                for lineno, target in _imports(path):
+                    if target in COMPATIBILITY_IMPORTS:
+                        relative = path.relative_to(ROOT).as_posix()
+                        violations.append(f"  {relative}:{lineno}  imports {target}")
+
+        self.assertFalse(
+            violations,
+            "construct AppContainer/create_app instead of importing compatibility shims:\n" + "\n".join(violations),
         )
 
 
