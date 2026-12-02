@@ -163,7 +163,7 @@ frontend/src/
 - 白名单：`contracts/generated.ts`、`contracts/schema.json`、测试、数据文件、生成产物。
 - `scripts/check_size.py` 在 CI 失败时直接指出文件和行数。
 
-当前状态：所有源文件已低于硬上限；`backend/app.py` 兼容层已删除；工具执行、课程 mutation、narration、课堂/播放器控制器已拆分。剩余最大 Python 文件约 332 行，前端控制器 473/446 行，`agent-runtime/main.ts` 476 行。
+当前状态：所有源文件已低于硬上限；`backend/app.py` 兼容层已删除；工具执行、课程 mutation、narration、课堂/播放器控制器已拆分。剩余最大 Python 文件约 332 行，前端控制器 431/446 行，`agent-runtime/main.ts` 429 行。
 
 ## 五、明确不做
 
