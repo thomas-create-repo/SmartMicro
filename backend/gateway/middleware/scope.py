@@ -41,12 +41,12 @@ async def request_scope(request: Request, call_next):
             elif parts[1] == "classrooms":
                 container.classrooms.get(parts[2])
             elif parts[1] == "sessions":
-                container.store.require_session(parts[2])
+                container.sessions.require(parts[2])
             elif parts[1] == "runs":
-                container.store.require_session(container.store.get("run", parts[2])["sessionId"])
+                container.sessions.require_run(parts[2])
             elif parts[1] == "narration-jobs":
-                job = container.store.get("narration_job", parts[2])
-                container.store.require_session(job["sessionId"])
+                job = container.sessions.narration_job(parts[2])
+                container.sessions.require(job["sessionId"])
                 container.courses.stage(job["stageId"])
         return await call_next(request)
     except DomainError as exc:

@@ -140,6 +140,18 @@ class ClassroomProgressMixin:
         self.store.put("learning_op", operation["id"], operation)
         return operation
 
+    def tool_details(self, cid: str, call_id: str, round_id: str) -> dict:
+        self.get(cid)
+        result = {}
+        for row in self.store.db.execute("SELECT body FROM learning_events WHERE classroom=? ORDER BY seq", (cid,)):
+            event = json.loads(row["body"])
+            if event.get("toolCallId") == call_id and event.get("roundId") == round_id:
+                if event["kind"] == "tool_start":
+                    result["parameters"] = event["data"]["parameters"]
+                if event["kind"] == "tool_end":
+                    result["result"] = event["data"]["result"]
+        return result
+
     def context(self, cid):
         session = self.get(cid, live=True)
         scene = next(s for s in session["stage"]["scenes"] if s["id"] == session["cursor"]["sceneId"])

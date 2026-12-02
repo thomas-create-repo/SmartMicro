@@ -7,7 +7,6 @@ import asyncio
 from fastapi import APIRouter
 from fastapi.responses import FileResponse, JSONResponse
 
-from backend.smartmicro.domain.shared.errors import fail
 from backend.smartmicro.infra.config import settings
 
 from ...smartmicro.infra import config
@@ -38,20 +37,10 @@ async def reload_skill_resources(container: ContainerDep):
 
 @router.get("/api/media/{id}")
 async def media(id: str, container: ContainerDep):
-    store = container.store
-    record = store.get("media", id)
-    referenced = any(r["mediaId"] == id and r["ownerId"] == store.owner_id for r in store.list("learning_media"))
-    if record.get("ownerId", store.owner_id) != store.owner_id or not (
-        store.owned("stage", record.get("stageId", "")) or referenced
-    ):
-        fail("ACCESS_OWNER", "媒体不存在或不属于当前用户")
-    directory = (settings.data_dir / "media").resolve()
-    path = (directory / record["file"]).resolve()
-    if path.parent != directory or not path.is_file():
-        fail("MEDIA_PATH", "媒体文件不存在或路径越界")
+    path, mime = container.media.resolve(id)
     return FileResponse(
         path,
-        media_type=record["mime"],
+        media_type=mime,
         headers={"Cache-Control": "private, max-age=31536000, immutable"},
     )
 

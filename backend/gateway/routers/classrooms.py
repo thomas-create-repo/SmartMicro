@@ -53,17 +53,7 @@ async def classroom_history(cid: str, container: ContainerDep, after: int = 0, l
 
 @router.get("/api/classrooms/{cid}/tool-details")
 async def classroom_tool_details(cid: str, callId: str, roundId: str, container: ContainerDep):
-    container.classrooms.get(cid)
-    store = container.store
-    result = {}
-    for row in store.db.execute("SELECT body FROM learning_events WHERE classroom=? ORDER BY seq", (cid,)):
-        event = json.loads(row["body"])
-        if event.get("toolCallId") == callId and event.get("roundId") == roundId:
-            if event["kind"] == "tool_start":
-                result["parameters"] = event["data"]["parameters"]
-            if event["kind"] == "tool_end":
-                result["result"] = event["data"]["result"]
-    return result
+    return container.classrooms.tool_details(cid, callId, roundId)
 
 
 @router.get("/api/courses/{stageId}/classroom-dialogues")

@@ -120,6 +120,17 @@ class CourseLifecycleMixin:
 
         return CourseStatus(self).calculate(stage)
 
+    def list_summaries(self) -> list[dict]:
+        summaries = []
+        for stage in self.store.list("stage"):
+            if not self.store.owned("stage", stage["id"]):
+                continue
+            view = self.view(stage["id"])
+            summaries.append(
+                {key: view[key] for key in ("id", "title", "revision", "status", "outstanding", "updatedAt")}
+            )
+        return summaries
+
     def view(self, id):
         stage = self.stage(id)
         summary = self.summary(stage)

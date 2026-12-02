@@ -72,6 +72,9 @@ class Narration:
             },
         )
 
+    def job(self, job_id: str) -> dict:
+        return self.store.get("narration_job", job_id)
+
     def set_voice(self, stage_id, args):
         sid = args.sessionId
         self.courses.scope(sid, stage_id)

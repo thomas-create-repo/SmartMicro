@@ -13,8 +13,10 @@ from backend.smartmicro.agent.tools.registry import Tools
 from backend.smartmicro.domain.classroom.runtime import ClassroomRuntime
 from backend.smartmicro.domain.classroom.service import Classrooms
 from backend.smartmicro.domain.course.service import Courses
+from backend.smartmicro.domain.media.service import MediaService
 from backend.smartmicro.domain.narration.service import Narration
 from backend.smartmicro.domain.session.runtime import Runtime
+from backend.smartmicro.domain.session.service import SessionService
 from backend.smartmicro.infra.config import settings
 from backend.smartmicro.infra.inspection import Inspection
 from backend.smartmicro.infra.providers import Providers
@@ -26,6 +28,8 @@ class AppContainer:
         os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(settings.data_dir / "browsers")
         self.store = Store(settings.data_dir / "classroom.sqlite3")
         self.courses = Courses(self.store)
+        self.sessions = SessionService(self.store, self.courses)
+        self.media = MediaService(self.store)
         self.providers = Providers(self.store)
         self.inspection = Inspection(self.courses, self.providers)
         self.narration = Narration(self.courses, self.providers)

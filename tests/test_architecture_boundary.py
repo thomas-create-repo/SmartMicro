@@ -13,12 +13,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 AGENT_ROOT = ROOT / "backend" / "smartmicro"
+HTTP_ROOT = ROOT / "backend" / "gateway"
 
 BANNED_PREFIXES = (
     "backend.gateway",
     "fastapi",
     "starlette",
 )
+
+BANNED_HTTP_IMPORTS = ("backend.smartmicro.infra.store",)
 
 
 def _module_name(path: Path) -> str:
@@ -84,6 +87,22 @@ class ArchitectureBoundaryTest(unittest.TestCase):
         self.assertFalse(
             violations,
             "agent layer must not import gateway/fastapi/starlette:\n" + "\n".join(violations),
+        )
+
+    def test_gateway_http_layer_does_not_touch_store(self) -> None:
+        paths = sorted((HTTP_ROOT / "routers").rglob("*.py")) + sorted((HTTP_ROOT / "middleware").rglob("*.py"))
+        violations: list[str] = []
+        for path in paths:
+            text = path.read_text(encoding="utf-8")
+            relative = path.relative_to(ROOT).as_posix()
+            if "container.store" in text or "store.db" in text:
+                violations.append(f"  {relative}  accesses the store directly")
+            for lineno, target in _imports(path):
+                if any(target == banned or target.startswith(banned + ".") for banned in BANNED_HTTP_IMPORTS):
+                    violations.append(f"  {relative}:{lineno}  imports {target}")
+        self.assertFalse(
+            violations,
+            "gateway routers/middleware must go through services, not store:\n" + "\n".join(violations),
         )
 
 
