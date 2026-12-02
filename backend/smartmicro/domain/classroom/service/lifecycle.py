@@ -33,12 +33,7 @@ class ClassroomLifecycleMixin:
         self.store, self.courses, self.providers, self.config = store, courses, providers, config
         self.request_scope = scope or store.scope
         self.runtime = None
-        self.store.db.executescript("""
-            CREATE TABLE IF NOT EXISTS learning_events (
-                seq INTEGER PRIMARY KEY AUTOINCREMENT, classroom TEXT NOT NULL,
-                event_id TEXT NOT NULL UNIQUE, body TEXT NOT NULL);
-            CREATE INDEX IF NOT EXISTS learning_order ON learning_events(classroom,seq);
-        """)
+        self.store.learning_repo.ensure_schema()
         self.migrate_dialogues()
 
     def get(self, cid, *, live=False):

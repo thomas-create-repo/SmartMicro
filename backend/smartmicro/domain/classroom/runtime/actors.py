@@ -21,13 +21,9 @@ class ClassroomActorsMixin:
             return {"actor": "wait", "waitReason": "budget_reached"}
         # Recent labelled excerpts and participant previews mirror the original.
         # Metadata, not text prefixes, identifies human and AI speakers.
-        rows = self.store.db.execute(
-            "SELECT body FROM learning_events WHERE dialogue=? AND classroom=? AND json_extract(body,'$.kind') IN ('user_message','message_end') ORDER BY seq DESC LIMIT 10",
-            (state["dialogueId"], state["classroomId"]),
-        )
+        rows = self.store.learning_repo.recent_messages(state["classroomId"], state["dialogueId"], 10)
         history = []
-        for row in rows:
-            event = json.loads(row["body"])
+        for event in rows:
             text = event["data"].get("text") or ""
             if text:
                 history.insert(

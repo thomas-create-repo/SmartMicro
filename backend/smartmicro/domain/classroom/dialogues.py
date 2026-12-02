@@ -11,20 +11,12 @@ from backend.smartmicro.infra.store import now
 class DialogueRecords:
     def migrate_dialogues(self):
         with self.store.transaction():
-            columns = {r["name"] for r in self.store.db.execute("PRAGMA table_info(learning_events)")}
-            if "dialogue" not in columns:
-                self.store.db.execute("ALTER TABLE learning_events ADD COLUMN dialogue TEXT")
-            self.store.db.execute("CREATE INDEX IF NOT EXISTS learning_dialogue_order ON learning_events(dialogue,seq)")
             # Only old rooms are mapped. New rooms always persist the optional field.
             for room in self.store.list("learning"):
                 if "activeDialogueId" in room:
                     continue
-                rows = self.store.db.execute(
-                    "SELECT seq,body FROM learning_events WHERE classroom=? ORDER BY seq", (room["id"],)
-                ).fetchall()
-                interactive = any(
-                    json.loads(r["body"])["kind"] in ("user_message", "message_end", "tool_start") for r in rows
-                )
+                events = self.store.learning_repo.all(room["id"])
+                interactive = any(event["kind"] in ("user_message", "message_end", "tool_start") for event in events)
                 did = "legacy:" + room["id"]
                 room["activeDialogueId"] = None
                 if interactive:
@@ -45,10 +37,7 @@ class DialogueRecords:
                     ).model_dump()
                     self.store.put("learning_dialogue", did, record)
                     # Never change the original event body, event_id or seq.
-                    self.store.db.execute(
-                        "UPDATE learning_events SET dialogue=? WHERE classroom=? AND dialogue IS NULL",
-                        (did, room["id"]),
-                    )
+                    self.store.learning_repo.assign_dialogue(room["id"], did)
                     if active:
                         room["activeDialogueId"] = did
                 self.store.put("learning", room["id"], room)
@@ -85,27 +74,13 @@ class DialogueRecords:
 
     def dialogue_events(self, did, after=0, limit=200):
         record = self.dialogue(did)
-        return [
-            {**json.loads(r["body"]), "dialogueId": did, "seq": r["seq"]}
-            for r in self.store.db.execute(
-                "SELECT seq,body FROM learning_events WHERE dialogue=? AND classroom=? AND seq>? ORDER BY seq LIMIT ?",
-                (did, record["sourceClassroomId"], max(0, after), max(1, min(limit, 500))),
-            )
-        ]
+        return self.store.learning_repo.list(record["sourceClassroomId"], after, max(1, min(limit, 500)), dialogue=did)
 
     def dialogue_tool_details(self, did, round_id, call_id):
         record = self.dialogue(did)
-        result = {}
-        for r in self.store.db.execute(
-            "SELECT body FROM learning_events WHERE dialogue=? AND classroom=? AND json_extract(body,'$.roundId')=? AND json_extract(body,'$.toolCallId')=? ORDER BY seq",
-            (did, record["sourceClassroomId"], round_id, call_id),
-        ):
-            event = json.loads(r["body"])
-            if event["kind"] == "tool_start":
-                result["parameters"] = event["data"].get("parameters")
-            if event["kind"] == "tool_end":
-                result["result"] = event["data"].get("result")
-        return result
+        return self.store.learning_repo.tool_details(
+            record["sourceClassroomId"], dialogue=did, round_id=round_id, call_id=call_id
+        )
 
     def begin_dialogue(self, cid, text, kind="qa"):
         room = self.get(cid)

@@ -94,22 +94,12 @@ class ClassroomProgressMixin:
             }
             # Redact before saving so credentials never enter history/details.
             event = json.loads(self.config.redact(json.dumps(event, ensure_ascii=False)))
-            row = self.store.db.execute(
-                "INSERT INTO learning_events(classroom,event_id,body,dialogue) VALUES(?,?,?,?)",
-                (cid, event["eventId"], json.dumps(event, ensure_ascii=False), event.get("dialogueId")),
-            )
-            event["seq"] = row.lastrowid
+            event["seq"] = self.store.learning_repo.append(cid, event)
         return event
 
     def events(self, cid, after=0, limit=200):
         self.get(cid)
-        return [
-            {**json.loads(r["body"]), "dialogueId": r["dialogue"], "seq": r["seq"]}
-            for r in self.store.db.execute(
-                "SELECT seq,body,dialogue FROM learning_events WHERE classroom=? AND seq>? ORDER BY seq LIMIT ?",
-                (cid, after, min(max(limit, 1), 500)),
-            )
-        ]
+        return self.store.learning_repo.list(cid, after, min(max(limit, 1), 500))
 
     def operation(self, cid, key, kind, arguments):
         session = self.get(cid)
@@ -142,15 +132,7 @@ class ClassroomProgressMixin:
 
     def tool_details(self, cid: str, call_id: str, round_id: str) -> dict:
         self.get(cid)
-        result = {}
-        for row in self.store.db.execute("SELECT body FROM learning_events WHERE classroom=? ORDER BY seq", (cid,)):
-            event = json.loads(row["body"])
-            if event.get("toolCallId") == call_id and event.get("roundId") == round_id:
-                if event["kind"] == "tool_start":
-                    result["parameters"] = event["data"]["parameters"]
-                if event["kind"] == "tool_end":
-                    result["result"] = event["data"]["result"]
-        return result
+        return self.store.learning_repo.tool_details(cid, round_id=round_id, call_id=call_id)
 
     def context(self, cid):
         session = self.get(cid, live=True)

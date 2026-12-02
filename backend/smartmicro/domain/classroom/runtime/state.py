@@ -1,7 +1,6 @@
 """Checkpointed director/actor graph. Browser effects never count as success on send."""
 
 import asyncio
-import json
 import time
 
 from langgraph.config import get_stream_writer
@@ -71,14 +70,10 @@ class ClassroomStateMixin:
             return []
         dialogue = self.rooms.dialogue(did)
         # Filter final messages BEFORE pagination; token deltas cannot evict speech.
-        rows = self.store.db.execute(
-            "SELECT body FROM learning_events WHERE dialogue=? AND classroom=? AND json_extract(body,'$.kind') IN ('user_message','message_end') ORDER BY seq DESC",
-            (did, cid),
-        )
+        rows = self.store.learning_repo.messages(cid, did)
         budget = self.config.classroom_context_tokens // 3
         recent, size, older = [], 0, []
-        for row in rows:
-            event = json.loads(row["body"])
+        for event in rows:
             text = event["data"].get("text")
             if not text:
                 continue
