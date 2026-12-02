@@ -6,4 +6,4 @@ import 'streamdown/styles.css';
 import './style.css';
 import './workbench.css';
 import './classroom.css';
-createRoot(document.getElementById('root')!).render(location.pathname==='/preview'?<Preview/>:<App/>);
+createRoot(document.getElementById('root')!).render(location.pathname === '/preview' ? <Preview /> : <App />);

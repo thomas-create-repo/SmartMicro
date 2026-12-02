@@ -1,10 +1,23 @@
 import type { Scene } from '../../contracts/generated';
-export type Reply={state:Record<string,unknown>;observation:unknown;displayState?:Record<string,unknown>;instanceId?:string};
-export interface SimulationBridge {instanceId:string;request(type:string,payload?:Record<string,unknown>):Promise<Reply>}
-export function simulationDocument(scene:Scene,instanceId:string) {
- if(scene.content.type!=='interactive') return '';
- const config=JSON.stringify({sceneId:scene.id,instanceId,variables:scene.content.variables,controls:scene.content.controls}).replaceAll('<','\\u003c');
- const script=`<script>(()=>{
+export type Reply = {
+  state: Record<string, unknown>;
+  observation: unknown;
+  displayState?: Record<string, unknown>;
+  instanceId?: string;
+};
+export interface SimulationBridge {
+  instanceId: string;
+  request(type: string, payload?: Record<string, unknown>): Promise<Reply>;
+}
+export function simulationDocument(scene: Scene, instanceId: string) {
+  if (scene.content.type !== 'interactive') return '';
+  const config = JSON.stringify({
+    sceneId: scene.id,
+    instanceId,
+    variables: scene.content.variables,
+    controls: scene.content.controls,
+  }).replaceAll('<', '\\u003c');
+  const script = `<script>(()=>{
  const config=${config};
  let api,ready=false;
  const reply=(type,requestId,body={})=>parent.postMessage({channel:'openmaic',sceneId:config.sceneId,instanceId:config.instanceId,type,requestId,...body},'*');
@@ -43,6 +56,6 @@ export function simulationDocument(scene:Scene,instanceId:string) {
  });
  let attempts=0;const poll=setInterval(()=>{api=window.openmaicSimulation;if(api){clearInterval(poll);try{for(const name of['getState','setState','observe','reset','pause','resume'])if(typeof api[name]!=='function')throw Error('缺少实验方法 '+name);ready=true;reply('READY',null,snapshot());}catch(error){reply('ERROR',null,{error:String(error)});}}else if(++attempts>=100){clearInterval(poll);reply('ERROR',null,{error:'实验契约未初始化'});}},50);
 })()<\/script>`;
- const csp=`default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: ${location.origin}/api/media/; font-src data:; connect-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'`;
- return `<!doctype html><meta http-equiv="Content-Security-Policy" content="${csp}">`+scene.content.html+script;
+  const csp = `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: ${location.origin}/api/media/; font-src data:; connect-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'`;
+  return `<!doctype html><meta http-equiv="Content-Security-Policy" content="${csp}">` + scene.content.html + script;
 }

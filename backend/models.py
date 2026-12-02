@@ -3,8 +3,8 @@ from __future__ import annotations
 import hashlib
 import json
 from typing import Any, Literal, Self
-from uuid import uuid4
 from urllib.parse import urlparse
+from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -14,8 +14,9 @@ def uid(prefix: str) -> str:
 
 
 def digest(value: Any) -> str:
-    return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True,
-                                    separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+    return hashlib.sha256(
+        json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    ).hexdigest()
 
 
 class Model(BaseModel):
@@ -64,7 +65,7 @@ class Source(Model):
     url: str
     excerpt: str = ""
     sourceVersion: str = ""
-    completeness: Literal['full', 'excerpt_only', 'truncated'] = 'excerpt_only'
+    completeness: Literal["full", "excerpt_only", "truncated"] = "excerpt_only"
 
     @model_validator(mode="after")
     def public_link(self) -> Self:
@@ -217,10 +218,19 @@ class QuizContent(Model):
 
 class Action(Model):
     id: str = Field(default_factory=lambda: uid("action"))
-    type: Literal["speech", "spotlight", "laser", "widget_setState", "widget_highlight", "widget_annotation", "widget_reveal", "discussion"]
+    type: Literal[
+        "speech",
+        "spotlight",
+        "laser",
+        "widget_setState",
+        "widget_highlight",
+        "widget_annotation",
+        "widget_reveal",
+        "discussion",
+    ]
     topic: str = ""
     prompt: str = ""
-    initiatorId: Literal['curious', 'notetaker', 'thinker'] | None = None
+    initiatorId: Literal["curious", "notetaker", "thinker"] | None = None
     text: str = ""
     elementId: str | None = None
     target: str | None = None
@@ -233,13 +243,13 @@ class Action(Model):
 
     @model_validator(mode="after")
     def arguments(self) -> Self:
-        if self.type == 'discussion':
+        if self.type == "discussion":
             if not self.topic.strip() or self.initiatorId is None:
-                raise ValueError('讨论标记需要非空 topic 和有效 initiatorId')
-            if self.audioId or self.audioSignature or self.duration or self.audioStatus != 'missing':
-                raise ValueError('讨论标记不能绑定预制语音')
+                raise ValueError("讨论标记需要非空 topic 和有效 initiatorId")
+            if self.audioId or self.audioSignature or self.duration or self.audioStatus != "missing":
+                raise ValueError("讨论标记不能绑定预制语音")
             if self.text or self.elementId or self.target or self.state or self.content:
-                raise ValueError('讨论标记不能包含其他教学动作参数')
+                raise ValueError("讨论标记不能包含其他教学动作参数")
         if self.type == "speech" and not self.text.strip():
             raise ValueError("讲解动作需要 text")
         if self.type in {"spotlight", "laser"} and not self.elementId:
@@ -267,9 +277,9 @@ class Scene(Model):
             raise ValueError("页面类型和内容不匹配")
         if len({a.id for a in self.actions}) != len(self.actions):
             raise ValueError("教学动作标识重复")
-        discussions = [i for i, action in enumerate(self.actions) if action.type == 'discussion']
+        discussions = [i for i, action in enumerate(self.actions) if action.type == "discussion"]
         if len(discussions) > 1 or (discussions and discussions[0] != len(self.actions) - 1):
-            raise ValueError('单页至多一个讨论标记，且必须位于全部教学动作末尾')
+            raise ValueError("单页至多一个讨论标记，且必须位于全部教学动作末尾")
         ids = set()
         if isinstance(self.content, SlideContent):
             ids = {e.id for e in self.content.elements}
@@ -329,66 +339,120 @@ def audio_signature(action: Action, teacher: Teacher | None) -> str:
 
 def scene_fingerprint(stage: Stage, scene: Scene) -> str:
     payload = scene.model_dump()
-    payload['actions'] = [inspection_action(a) for a in scene.actions]
-    return digest({"scene": payload, "theme": stage.theme.model_dump(),
-                   "teacher": stage.teacher.model_dump() if stage.teacher else None,
-                   "sources": [s.model_dump() for s in stage.sources if s.id in scene.sourceIds],
-                   "planPage": next((p.model_dump() for p in stage.approvedPlan.pages if p.id == scene.planPageId), None),
-                   "audience": stage.approvedPlan.audience, "objectives": stage.approvedPlan.objectives})
+    payload["actions"] = [inspection_action(a) for a in scene.actions]
+    return digest(
+        {
+            "scene": payload,
+            "theme": stage.theme.model_dump(),
+            "teacher": stage.teacher.model_dump() if stage.teacher else None,
+            "sources": [s.model_dump() for s in stage.sources if s.id in scene.sourceIds],
+            "planPage": next((p.model_dump() for p in stage.approvedPlan.pages if p.id == scene.planPageId), None),
+            "audience": stage.approvedPlan.audience,
+            "objectives": stage.approvedPlan.objectives,
+        }
+    )
 
 
 def inspection_digest(value):
     # Pydantic defaults may be ints while a reloaded record contains floats.
     # Equal numeric values must not make persisted reports instantly stale.
     def normalize(v):
-        if isinstance(v,float) and v.is_integer():return int(v)
-        if isinstance(v,dict):return {k:normalize(x) for k,x in v.items()}
-        if isinstance(v,list):return [normalize(x) for x in v]
+        if isinstance(v, float) and v.is_integer():
+            return int(v)
+        if isinstance(v, dict):
+            return {k: normalize(x) for k, x in v.items()}
+        if isinstance(v, list):
+            return [normalize(x) for x in v]
         return v
+
     return digest(normalize(value))
 
 
 def inspection_action(action):
     # Adding optional marker fields must not expire old reports on unchanged actions.
-    return action.model_dump(exclude={'topic', 'prompt', 'initiatorId'} if action.type != 'discussion' else set())
+    return action.model_dump(exclude={"topic", "prompt", "initiatorId"} if action.type != "discussion" else set())
 
 
 def render_fingerprint(stage, scene, width=1280, height=720, state=None, store=None):
     media = []
-    if store and scene.type == 'slide':
+    if store and scene.type == "slide":
         for element in scene.content.elements:
-            if element.type == 'image':
-                m = store.find('media', element.mediaId) or {}
-                media.append({'id': element.mediaId, 'sha256': m.get('sha256')})
-    return inspection_digest({'version':2,'content':scene.content.model_dump(),'theme':stage.theme.model_dump(),
-                   'media':media,'viewport':{'width':width,'height':height},
-                   'state':state if state is not None else scene.content.initialState if scene.type=='interactive' else None})
+            if element.type == "image":
+                m = store.find("media", element.mediaId) or {}
+                media.append({"id": element.mediaId, "sha256": m.get("sha256")})
+    return inspection_digest(
+        {
+            "version": 2,
+            "content": scene.content.model_dump(),
+            "theme": stage.theme.model_dump(),
+            "media": media,
+            "viewport": {"width": width, "height": height},
+            "state": state
+            if state is not None
+            else scene.content.initialState
+            if scene.type == "interactive"
+            else None,
+        }
+    )
 
 
 def visual_fingerprint(stage, scene, store=None):
-    actions=[{k:v for k,v in inspection_action(a).items() if k not in ('audioId','audioSignature','audioStatus','duration')} for a in scene.actions]
-    return inspection_digest({'version':2,'render':render_fingerprint(stage,scene,store=store),'actions':actions,
-                   'sources':[s.model_dump() for s in stage.sources if s.id in scene.sourceIds],
-                   'planPage':next(p.model_dump() for p in stage.approvedPlan.pages if p.id==scene.planPageId),
-                   'audience':stage.approvedPlan.audience,'objectives':stage.approvedPlan.objectives})
+    actions = [
+        {
+            k: v
+            for k, v in inspection_action(a).items()
+            if k not in ("audioId", "audioSignature", "audioStatus", "duration")
+        }
+        for a in scene.actions
+    ]
+    return inspection_digest(
+        {
+            "version": 2,
+            "render": render_fingerprint(stage, scene, store=store),
+            "actions": actions,
+            "sources": [s.model_dump() for s in stage.sources if s.id in scene.sourceIds],
+            "planPage": next(p.model_dump() for p in stage.approvedPlan.pages if p.id == scene.planPageId),
+            "audience": stage.approvedPlan.audience,
+            "objectives": stage.approvedPlan.objectives,
+        }
+    )
 
 
 def program_fingerprint(stage, scene, store=None):
     from .config import settings
-    resources=[]
-    ids=[a.audioId for a in scene.actions if a.audioId]
-    if scene.type=='slide': ids += [e.mediaId for e in scene.content.elements if e.mediaId]
+
+    resources = []
+    ids = [a.audioId for a in scene.actions if a.audioId]
+    if scene.type == "slide":
+        ids += [e.mediaId for e in scene.content.elements if e.mediaId]
     if store:
         for id in ids:
-            m=store.find('media',id) or {}
-            resources.append({'id':id,'sha256':m.get('sha256'),'readable':bool(m.get('file') and (settings.data_dir/'media'/m['file']).is_file())})
-    return inspection_digest({'version':2,'semantic':visual_fingerprint(stage,scene,store),'actions':[inspection_action(a) for a in scene.actions],
-                   'teacher':stage.teacher.model_dump() if stage.teacher else None,'resources':resources,
-                   'protocolCoverage':'1280x720;375x812;declared-presets;manual-controls;drag-probes;widget-ack'})
+            m = store.find("media", id) or {}
+            resources.append(
+                {
+                    "id": id,
+                    "sha256": m.get("sha256"),
+                    "readable": bool(m.get("file") and (settings.data_dir / "media" / m["file"]).is_file()),
+                }
+            )
+    return inspection_digest(
+        {
+            "version": 2,
+            "semantic": visual_fingerprint(stage, scene, store),
+            "actions": [inspection_action(a) for a in scene.actions],
+            "teacher": stage.teacher.model_dump() if stage.teacher else None,
+            "resources": resources,
+            "protocolCoverage": "1280x720;375x812;declared-presets;manual-controls;drag-probes;widget-ack",
+        }
+    )
 
 
 def report_matches(report, stage, scene, store=None):
-    if report.get('fingerprintVersion',1)==1:
-        return report.get('fingerprint')==scene_fingerprint(stage,scene)
-    expected=visual_fingerprint(stage,scene,store) if report['mode']=='visual' else program_fingerprint(stage,scene,store)
-    return report.get('fingerprint')==expected
+    if report.get("fingerprintVersion", 1) == 1:
+        return report.get("fingerprint") == scene_fingerprint(stage, scene)
+    expected = (
+        visual_fingerprint(stage, scene, store)
+        if report["mode"] == "visual"
+        else program_fingerprint(stage, scene, store)
+    )
+    return report.get("fingerprint") == expected

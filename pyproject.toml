@@ -1,5 +1,5 @@
 [project]
-name = "openmaic-python"
+name = "SmartMicro"
 version = "0.1.0"
 description = "Autonomous Pi-powered narrated web classrooms"
 requires-python = ">=3.12"
@@ -23,3 +23,12 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["backend"]
+
+[[tool.uv.index]]
+url = "https://pypi.org/simple"
+default = true
+
+[dependency-groups]
+dev = [
+    "ruff==0.17.3",
+]

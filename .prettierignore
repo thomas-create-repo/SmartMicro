@@ -1,0 +1,9 @@
+node_modules/
+.venv/
+.uv-cache/
+data/
+frontend/dist/
+contracts/generated.ts
+contracts/schema.json
+*.sqlite*
+*.log

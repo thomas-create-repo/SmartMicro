@@ -8,7 +8,16 @@
     "build": "tsc --noEmit && vite build --config frontend/vite.config.ts",
     "agent": "node agent-runtime/main.ts",
     "contracts": ".venv/bin/python -m backend.export_contracts",
-    "start": ".venv/bin/python -m backend"
+    "start": ".venv/bin/python -m backend",
+    "test:py": ".venv/bin/python -m unittest discover -s tests",
+    "test:node": "node --test tests/*.mjs",
+    "lint:py": ".venv/bin/ruff check backend tests scripts",
+    "format:py": ".venv/bin/ruff format backend tests scripts",
+    "format": "prettier --write \"frontend/src/**/*.{ts,tsx,css}\" \"frontend/vite.config.ts\" \"agent-runtime/**/*.ts\" \"tests/*.mjs\" \"package.json\" \"tsconfig.json\"",
+    "format:check": "prettier --check \"frontend/src/**/*.{ts,tsx,css}\" \"frontend/vite.config.ts\" \"agent-runtime/**/*.ts\" \"tests/*.mjs\" \"package.json\" \"tsconfig.json\"",
+    "check:size": ".venv/bin/python scripts/check_size.py",
+    "check:size:strict": ".venv/bin/python scripts/check_size.py --check",
+    "check:boundary": ".venv/bin/python -m unittest discover -s tests -p 'test_architecture_boundary.py'"
   },
   "dependencies": {
     "@earendil-works/pi-coding-agent": "^1.0.2",
@@ -23,6 +32,7 @@
     "@types/node": "^26.6.4",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "prettier": "^3.10.1",
     "typescript": "^5.9.3",
     "vite": "^5.4.21"
   }

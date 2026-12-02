@@ -32,3 +32,5 @@ __pycache__/
 /docs/evidence/
 /docs/task-free-runtime-evidence/
 /docs/skill-migration/sdk-acceptance-evidence/
+
+decisions/
