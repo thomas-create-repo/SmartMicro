@@ -1,0 +1,275 @@
+.course-pane {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.course-header {
+  display: flex;
+  margin: 0;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5eaf2;
+  gap: 15px;
+}
+.course-header h2 {
+  font-size: 17px;
+  margin: 4px 0;
+  font-weight: 650;
+}
+.course-header button {
+  font-size: 12px;
+  white-space: nowrap;
+  padding: 8px 12px;
+}
+.course-content {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.thumbnail-list {
+  width: 110px;
+  flex-shrink: 0;
+  padding: 12px 8px;
+  background: #f6f8fb;
+  border-right: 1px solid #e5eaf2;
+  overflow: auto;
+}
+.thumbnail {
+  width: 100%;
+  padding: 4px;
+  border-radius: 8px;
+  display: block;
+  margin: 0 0 12px;
+  background: none;
+  border: 1px solid transparent;
+  text-align: left;
+}
+.thumbnail.selected {
+  border-color: #6b91d7;
+  background: #e7efff;
+}
+.thumbnail > small {
+  display: block;
+  font-size: 10px;
+  line-height: 1.45;
+  padding: 5px 2px;
+}
+.thumbnail-content {
+  height: 50px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: white;
+  border: 1px solid #e1e6ef;
+  pointer-events: none;
+}
+.thumbnail-content .zoom {
+  display: none;
+}
+.thumbnail-content .slide-shell {
+  height: 50px;
+}
+.thumbnail-symbol {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #7086a4;
+}
+.thumbnail-symbol > span {
+  font-size: 20px;
+}
+.thumbnail-symbol small {
+  font-size: 9px;
+}
+.course-preview {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: 15px;
+}
+.course-preview .player {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+.course-preview .player-top h2 {
+  font-size: 15px;
+}
+.course-preview .player-top {
+  margin-bottom: 12px;
+}
+.course-preview .player-top select {
+  font-size: 11px;
+  max-width: 40%;
+}
+.course-preview .play-controls {
+  gap: 5px;
+  margin-top: 12px;
+}
+.course-preview .play-controls button {
+  font-size: 11px;
+  padding: 7px 9px;
+}
+.course-preview .simulation {
+  height: 480px;
+}
+.course-preview .quiz-sheet {
+  padding: 18px;
+  font-size: 13px;
+}
+.course-quality {
+  padding: 10px 12px;
+  background: #f8fafc;
+  border-radius: 8px;
+  font-size: 11px;
+}
+.narration-panel {
+  border-top: 1px solid #e3e9f2;
+  margin-top: 18px;
+  padding-top: 15px;
+}
+.narration-panel > header {
+  margin: 0 0 15px;
+}
+.narration-panel h3 {
+  font-size: 15px;
+  margin: 0;
+}
+.narration-panel > header button {
+  font-size: 11px;
+  padding: 7px 9px;
+}
+.action-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.action-list > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 13px;
+}
+.action-number {
+  width: 21px;
+  height: 21px;
+  background: #edf2f9;
+  color: #6b80a1;
+  border-radius: 50%;
+  font-size: 10px;
+  text-align: center;
+  line-height: 21px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.speech-editor {
+  flex: 1;
+  min-width: 0;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px;
+}
+.speech-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+.speech-label small {
+  font-size: 10px;
+}
+.audio-ready {
+  color: #26816c;
+}
+.audio-pending {
+  color: #a47b37;
+}
+.speech-editor textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 70px;
+  border: 1px solid #dce4ee;
+  border-radius: 7px;
+  background: white;
+  padding: 10px;
+  font-size: 12px;
+  line-height: 1.7;
+  outline-color: #8faede;
+}
+.speech-controls {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 7px;
+}
+.speech-controls > small {
+  flex: 1;
+  font-size: 10px;
+}
+.speech-controls button {
+  font-size: 10px;
+  padding: 5px 7px;
+  border-radius: 6px;
+}
+.action-readonly {
+  margin: 0;
+  font-size: 11px;
+  flex: 1;
+  padding: 6px 9px;
+  border: 1px solid #e8ecf2;
+  border-radius: 7px;
+}
+.narration-progress {
+  padding: 10px;
+  border-radius: 7px;
+  background: #eef3fc;
+  font-size: 11px;
+  margin-bottom: 14px;
+}
+.text-button {
+  padding: 5px;
+  border: 0;
+  color: #6e84a5;
+  background: none;
+  font-size: 11px;
+}
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #12243b55;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal {
+  max-width: 460px;
+  background: white;
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 15px 60px #1b2c3e33;
+}
+.modal h3 {
+  font-size: 18px;
+  margin: 0 0 12px;
+}
+.modal p {
+  color: #718098;
+  font-size: 13px;
+}
+.modal > div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.modal button {
+  font-size: 12px;
+}
+.mobile-switch {
+  display: none;
+}

@@ -1,0 +1,76 @@
+@media (max-width: 1000px) {
+  .editor-grid {
+    grid-template-columns: minmax(280px, 1fr);
+  }
+  .course-overview {
+    max-height: none;
+  }
+  .sidebar {
+    width: 200px;
+  }
+}
+@media (max-width: 650px) {
+  .workbench {
+    display: block;
+  }
+  .sidebar {
+    width: 100%;
+    padding: 15px;
+    border-right: 0;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .brand {
+    font-size: 18px;
+    margin: 0 0 12px;
+  }
+  .brand span {
+    display: none;
+  }
+  .sidebar h3,
+  .sidebar .course-link,
+  .capabilities {
+    display: none;
+  }
+  .main {
+    padding: 18px 12px;
+  }
+  header {
+    display: block;
+  }
+  header nav {
+    margin-top: 15px;
+  }
+  .chat {
+    height: 75vh;
+    min-height: 500px;
+  }
+  .chat-history {
+    padding: 15px;
+  }
+  .message.user {
+    margin-left: 10px;
+  }
+  .message.assistant {
+    margin-right: 0;
+  }
+  .player {
+    padding: 10px;
+  }
+  .player-top {
+    display: block;
+  }
+  .player-top select {
+    max-width: 100%;
+    width: 100%;
+    margin-top: 8px;
+  }
+  .simulation {
+    height: 650px;
+  }
+  .quiz-sheet {
+    padding: 15px;
+  }
+  .play-controls button {
+    font-size: 13px;
+  }
+}

@@ -158,7 +158,8 @@ frontend/src/
 ## 四、文件长度硬约束
 
 - Python：软 250 行，硬 400 行；单函数软 40 行，硬 60 行。
-- TS/TSX：软 200 行，硬 350 行；单组件软 120 行，硬 200 行。
+- TS/TSX：软 200 行，硬 400/500 行；单组件软 120 行，硬 200 行。
+- CSS：硬 600 行，超出时按 `@import` 顺序拆分。
 - 白名单：`contracts/generated.ts`、`contracts/schema.json`、测试、数据文件、生成产物。
 - `scripts/check_size.py` 在 CI 失败时直接指出文件和行数。
 

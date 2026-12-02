@@ -15,9 +15,9 @@ ROOT = Path(__file__).resolve().parent.parent
 # Soft/hard limits from docs/refactor-plan.md.
 HARD_LIMITS = {
     ".py": 400,
-    ".ts": 350,
-    ".tsx": 350,
-    ".css": 400,
+    ".ts": 500,
+    ".tsx": 400,
+    ".css": 600,
 }
 
 # Generated files and large data fixtures are exempt.

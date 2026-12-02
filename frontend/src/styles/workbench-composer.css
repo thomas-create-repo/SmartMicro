@@ -1,0 +1,290 @@
+/* Plans and composer stay short while preserving their content. */
+.workspace .question {
+  padding: 13px 15px;
+  margin: 12px 0;
+  background: #f3f7f1;
+  border-color: #dce7d8;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.workspace .question.answered {
+  background: white;
+  border-color: var(--wb-border);
+}
+.workspace .question-state {
+  font-size: 9px;
+  color: #75956d;
+  background: #e9f0e3;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.workspace .question.answered .question-state {
+  background: #f0f3ef;
+  color: #8b9889;
+}
+.workspace .question h3 {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+  margin: 8px 0;
+}
+.workspace .course-plan {
+  margin: 9px 0;
+}
+.workspace .course-plan summary {
+  font-size: 11px;
+  color: #61755c;
+  padding: 7px 0;
+}
+.workspace .course-plan summary span {
+  font-size: 10px;
+  font-weight: 400;
+  color: #8b9a86;
+  margin-left: 7px;
+}
+.workspace .plan-objectives {
+  padding-left: 18px;
+  margin: 4px 0 10px;
+  color: #6e8068;
+}
+.workspace .plan-objectives li {
+  font-size: 11px;
+  margin: 4px 0;
+}
+.workspace .plan-pages {
+  padding: 0;
+  list-style: none;
+  counter-reset: plan;
+  display: grid;
+  gap: 0;
+  margin: 0 0 12px;
+}
+.workspace .plan-pages li {
+  counter-increment: plan;
+  position: relative;
+  padding: 9px 0 9px 26px;
+  border-top: 1px solid #e6ece1;
+  margin: 0;
+}
+.workspace .plan-pages li:before {
+  content: counter(plan);
+  position: absolute;
+  top: 10px;
+  left: 0;
+  font-size: 10px;
+  color: #9dad93;
+  width: 18px;
+  height: 18px;
+  text-align: center;
+  line-height: 18px;
+  background: #edf2e7;
+  border-radius: 5px;
+}
+.workspace .plan-pages strong {
+  font-size: 11px;
+  font-weight: 550;
+}
+.workspace .plan-pages p {
+  font-size: 10px;
+  line-height: 1.6;
+  color: #8b9986;
+  margin: 3px 0 0;
+}
+.workspace .badge {
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #e6eee1;
+  color: #7b946d;
+}
+.workspace .question-answer {
+  border-color: var(--wb-border);
+  padding-top: 7px;
+  margin-top: 8px;
+}
+.workspace .question-answer p {
+  font-size: 11px;
+  margin: 4px 0;
+  color: #6e8072;
+}
+.workspace .question > .primary {
+  padding: 7px 11px;
+  font-size: 11px;
+  margin-top: 3px;
+}
+.workspace .artifact-card,
+.workspace .operation-card {
+  padding: 11px 13px;
+  margin: 10px 0;
+  background: #eef5f0;
+  border-color: #dfeae2;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.workspace .artifact-card {
+  gap: 11px;
+}
+.workspace .artifact-card > span {
+  display: flex;
+  align-items: center;
+  color: #59947a;
+}
+.workspace .artifact-card strong {
+  font-size: 12px;
+  font-weight: 550;
+}
+.workspace .artifact-card small {
+  font-size: 10px;
+}
+.workspace .system-card {
+  font-size: 11px;
+  padding: 7px 0;
+  color: #8b9890;
+}
+.workspace .composer {
+  width: calc(100% - 36px);
+  max-width: 780px;
+  margin: 0 auto 14px;
+  border-color: #dce5dc;
+  border-radius: 12px;
+  background: white;
+  padding: 10px 13px;
+  box-shadow: 0 3px 18px #243d2b06;
+}
+.workspace .composer:focus-within {
+  border-color: #9fbdab;
+  box-shadow: 0 0 0 3px #3d805c08;
+}
+.workspace .composer textarea {
+  min-height: 45px;
+  max-height: 144px;
+  font-size: 13px;
+  line-height: 1.6;
+  resize: vertical;
+  color: #364b3d;
+}
+.workspace .composer textarea::placeholder {
+  color: #a4aea4;
+}
+.workspace .composer > div {
+  margin-top: 4px;
+}
+.workspace .composer > div small {
+  font-size: 10px;
+  color: #a1ada2;
+}
+.workspace .send-button,
+.workspace .stop-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  font-size: 11px;
+  border-radius: 7px;
+  flex-shrink: 0;
+}
+.workspace .stop-button span {
+  width: 7px;
+  height: 7px;
+  background: #879c87;
+  border-radius: 2px;
+}
+.workspace .return-latest {
+  bottom: 128px;
+  padding: 5px 10px;
+  font-size: 10px;
+  color: #638271;
+  border-color: #dce6db;
+  box-shadow: 0 2px 10px #233d3010;
+}
+.workspace .load-history {
+  font-size: 10px;
+  color: #8a9a8b;
+  margin-bottom: 10px;
+  padding: 5px;
+}
+.workspace .intro {
+  padding: clamp(35px, 10vh, 95px) 5% 40px;
+}
+.workspace .intro-mark {
+  font-size: 32px;
+  color: #8aaa92;
+}
+.workspace .intro h2 {
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  color: #3c5344;
+  margin: 12px 0;
+}
+.workspace .intro p {
+  font-size: 13px;
+  color: #8b9b8d;
+  line-height: 1.7;
+}
+.workspace .intro button {
+  font-size: 11px;
+  padding: 9px 12px;
+  background: #eef3eb;
+  border-color: #dce6d6;
+  color: #73906b;
+  margin-top: 10px;
+}
+.workspace .course-column {
+  border-color: var(--wb-border);
+}
+.workspace .course-header {
+  padding: 12px 16px;
+  border-color: var(--wb-border);
+}
+.workspace .course-header h2 {
+  font-size: 15px;
+  color: #405547;
+}
+.workspace .course-header button {
+  font-size: 11px;
+  padding: 6px 10px;
+}
+.workspace .thumbnail-list {
+  background: #f3f6f1;
+  border-color: #e5ebe1;
+}
+.workspace .thumbnail.selected {
+  border-color: #96b28d;
+  background: #e9f1e2;
+}
+.workspace .thumbnail-symbol {
+  color: #8c9f82;
+}
+.workspace .course-quality {
+  background: #f4f7f2;
+  color: #809075;
+}
+.workspace .speech-editor {
+  background: #f6f8f4;
+  border-color: #e4ebe0;
+}
+.workspace .speech-editor textarea {
+  outline-color: #8fb28b;
+  border-color: #dce5d6;
+}
+.workspace .action-number {
+  background: #eef3e8;
+  color: #889d78;
+}
+.workspace .narration-panel {
+  border-color: #e3eadd;
+}
+.workspace .caption {
+  background: #f1f6ed;
+  color: #647758;
+}
+.workspace .resize-handle:hover {
+  background: #adc4ab;
+}
+.workspace .error {
+  background: #fbefea;
+  color: #b16952;
+  border: 1px solid #f0ddd1;
+}

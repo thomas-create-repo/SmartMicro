@@ -1,0 +1,131 @@
+@media (max-width: 700px) {
+  .pending-message {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .course-context-bar > span {
+    display: none;
+  }
+}
+.skill-composer {
+  position: relative;
+  display: block !important;
+  min-width: 0;
+}
+.skill-composer textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+.skill-entry {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+.skill-entry button {
+  border: 1px solid #dce5df;
+  background: #f5f8f5;
+  color: #4c6855;
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.skill-entry span {
+  color: #819087;
+  margin-left: 5px;
+}
+.skill-entry small {
+  font-size: 10px;
+  color: #897950;
+}
+.skill-menu {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  margin-bottom: 8px;
+  border: 1px solid #dce5df;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 32px #283a2620;
+  overflow: hidden;
+  max-height: min(360px, 55vh);
+  display: flex;
+  flex-direction: column;
+}
+.skill-menu-title {
+  padding: 10px 12px;
+  border-bottom: 1px solid #edf0ed;
+  font-size: 12px;
+  color: #425748;
+  flex-shrink: 0;
+}
+.skill-menu-title small {
+  display: block;
+  font-size: 10px;
+  color: #879388;
+  margin-top: 3px;
+}
+.skill-menu [role='listbox'] {
+  overflow: auto;
+  min-height: 0;
+}
+.skill-menu [role='option'] {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-radius: 0;
+  background: white;
+  padding: 9px 12px;
+  color: #314a38;
+  cursor: pointer;
+}
+.skill-menu [role='option']:hover,
+.skill-menu [role='option'].selected {
+  background: #edf4ee;
+}
+.skill-menu [role='option'] > span {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.skill-menu strong {
+  font-size: 12px;
+}
+.skill-menu code {
+  font-size: 10px;
+  color: #7b8b80;
+}
+.skill-menu [role='option'] > small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #77857b;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+.skill-menu p,
+.skill-menu details {
+  font-size: 11px;
+  padding: 8px 12px;
+  color: #7b806b;
+}
+.skill-menu details {
+  max-height: 90px;
+  overflow: auto;
+  flex-shrink: 0;
+}
+@media (max-width: 650px) {
+  .skill-menu {
+    max-height: 45vh;
+  }
+  .skill-entry span {
+    display: none;
+  }
+}

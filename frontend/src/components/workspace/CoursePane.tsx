@@ -9,43 +9,9 @@ import { audioController } from '@/core/audio';
 import { NarrationPanel, type Draft, type NarrationJob } from '@/components/workspace/NarrationPanel';
 import { TeacherVoice } from '@/components/workspace/TeacherVoice';
 import { Classroom } from '@/components/classroom/Classroom';
+import { CourseThumbnail } from '@/components/workspace/CourseThumbnail';
+import { readPane, writePane } from '@/core/workbench/coursePaneState';
 export type CoursePaneHandle = { requestNavigation: (action: () => void) => boolean };
-type PaneState = { visible: boolean; consumed: boolean; selectedSceneId: string | null };
-export function readPane(stageId: string): PaneState {
-  try {
-    return (
-      JSON.parse(localStorage.getItem('coursePane:' + stageId) || 'null') || {
-        visible: false,
-        consumed: false,
-        selectedSceneId: null,
-      }
-    );
-  } catch {
-    return { visible: false, consumed: false, selectedSceneId: null };
-  }
-}
-export function writePane(stageId: string, value: PaneState) {
-  localStorage.setItem('coursePane:' + stageId, JSON.stringify(value));
-}
-function Thumbnail({ stage, scene }: { stage: Stage; scene?: Scene }) {
-  return (
-    <div className="thumbnail-content">
-      {scene?.type === 'slide' ? (
-        <Slide stage={stage} scene={scene} />
-      ) : scene ? (
-        <div className="thumbnail-symbol">
-          <span>{scene.type === 'interactive' ? '◉' : '☑'}</span>
-          <small>{scene.type === 'interactive' ? '互动实验' : '基础测验'}</small>
-        </div>
-      ) : (
-        <div className="thumbnail-symbol">
-          <span>…</span>
-          <small>待制作</small>
-        </div>
-      )}
-    </div>
-  );
-}
 export const CoursePane = forwardRef<
   CoursePaneHandle,
   {
@@ -338,7 +304,7 @@ export const CoursePane = forwardRef<
                     disabled={!s}
                     onClick={() => s && navigate(s.id)}
                   >
-                    <Thumbnail stage={stage} scene={s} />
+                    <CourseThumbnail stage={stage} scene={s} />
                     <small>
                       {i + 1}. {p.title}
                     </small>

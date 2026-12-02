@@ -1,0 +1,226 @@
+@media (max-width: 1200px) {
+  .navigation,
+  .session-sidebar {
+    width: 200px;
+  }
+  .course-header {
+    padding: 12px;
+  }
+  .timeline-content {
+    padding: 18px;
+  }
+  .thumbnail-list {
+    width: 85px;
+  }
+  .thumbnail-content {
+    height: 40px;
+  }
+  .course-preview {
+    padding: 10px;
+  }
+  .course-header h2 {
+    font-size: 15px;
+  }
+}
+@media (max-width: 950px) {
+  .navigation {
+    position: absolute;
+    inset: 62px auto 0 0;
+    width: 232px;
+    z-index: 30;
+    box-shadow: 5px 0 20px #162c461a;
+  }
+  .navigation.collapsed {
+    width: 0;
+  }
+  .session-sidebar {
+    width: 232px;
+  }
+  .workspace-main {
+    width: 100%;
+  }
+  .mobile-switch {
+    display: flex;
+  }
+  .workspace-columns .resize-handle {
+    display: none;
+  }
+  .course-column {
+    width: 100%;
+    border: 0;
+    position: absolute;
+    inset: 0;
+  }
+  .workspace-columns.mobile-chat .course-column {
+    visibility: hidden;
+    pointer-events: none;
+    display: block;
+    z-index: -1;
+  }
+  .workspace-columns.mobile-course.has-course .chat-column {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .workspace-columns.mobile-course.has-course .course-column {
+    visibility: visible;
+    z-index: 1;
+  }
+  .course-column.closed {
+    display: none !important;
+  }
+  .workspace .chat {
+    min-height: 0;
+  }
+  .workspace .sidebar h3,
+  .workspace .capabilities {
+    display: block;
+  }
+}
+@media (max-width: 650px) {
+  .workspace-toolbar {
+    padding: 10px;
+  }
+  .workspace-toolbar > span {
+    display: none;
+  }
+  .mobile-switch {
+    flex: 1;
+  }
+  .timeline-content {
+    padding: 15px;
+  }
+  .workspace .composer {
+    margin: 0 10px 10px;
+  }
+  .course-header h2 {
+    font-size: 14px;
+  }
+  .thumbnail-list {
+    width: 70px;
+  }
+  .thumbnail-content {
+    height: 33px;
+  }
+  .thumbnail-symbol > span {
+    font-size: 15px;
+  }
+  .thumbnail-symbol small {
+    display: none;
+  }
+  .course-preview .simulation {
+    height: 550px;
+  }
+  .speech-label {
+    display: block;
+  }
+  .speech-label small {
+    display: block;
+  }
+  .tool-state {
+    max-width: 110px;
+  }
+  .tool-heading {
+    padding: 10px;
+  }
+  .course-content {
+    min-height: 0;
+  }
+  .course-preview .player-top {
+    display: flex;
+  }
+  .course-preview .player-top select {
+    width: auto;
+    margin: 0;
+  }
+}
+
+.teacher-voice {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 18px 0 12px;
+  font-size: 12px;
+}
+.teacher-voice select {
+  max-width: 100%;
+  border: 1px solid #dbe2ec;
+  border-radius: 7px;
+  background: #fff;
+  padding: 7px;
+  color: #213654;
+}
+.teacher-voice .error {
+  width: 100%;
+}
+
+.reasoning-card {
+  margin: 10px 0 18px;
+  border-left: 2px solid #c9d5ea;
+  border-radius: 0 10px 10px 0;
+  background: #f2f5fa;
+  color: #53647c;
+}
+.reasoning-heading {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 12px;
+}
+.reasoning-heading strong {
+  font-weight: 600;
+  flex: 1;
+}
+.reasoning-heading small {
+  font-size: 11px;
+}
+.reasoning-icon {
+  font-size: 16px;
+  color: #718fbd;
+}
+.reasoning-content {
+  padding: 0 14px 12px;
+  font-size: 12px;
+  line-height: 1.75;
+}
+.reasoning-content p {
+  margin: 6px 0;
+}
+.status-streaming .reasoning-icon,
+.status-streaming .tool-icon {
+  animation: pulse 1.4s infinite;
+}
+.stream-activity {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 16px 0;
+  color: #7186a4;
+  font-size: 12px;
+}
+.stream-activity > span {
+  font-size: 19px;
+  animation: pulse 1.4s infinite;
+}
+.tool-page-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 25px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: #e8f1eb;
+  color: #2f725e;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.2px;
+  flex-shrink: 0;
+  margin-right: 6px;
+  vertical-align: middle;
+}

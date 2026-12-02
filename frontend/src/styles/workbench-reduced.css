@@ -1,0 +1,111 @@
+@media (prefers-reduced-motion: reduce) {
+  .workspace * {
+    animation: none !important;
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}
+
+.workbench-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 20px;
+  border-bottom: 1px solid #e7eaf0;
+  background: #f2f5f9;
+  font-size: 11px;
+  color: #64748b;
+  flex-shrink: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.workbench-status strong {
+  font-weight: 500;
+  white-space: nowrap;
+  color: #53647c;
+}
+.workbench-status span {
+  min-width: 0;
+}
+.tool-live-progress {
+  margin: 0;
+  padding: 5px 14px 9px;
+  font-size: 11px;
+  color: #6b7d92;
+}
+.tool-artifacts img {
+  max-width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.tool-artifacts audio {
+  max-width: 100%;
+}
+.course-context-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 22px;
+  border-bottom: 1px solid var(--border, #e6e9ed);
+  font-size: 12px;
+  background: var(--surface, #fff);
+  color: var(--muted, #697386);
+  flex-shrink: 0;
+}
+.course-context-bar select {
+  max-width: 220px;
+  margin-left: 6px;
+  padding: 5px 8px;
+  border: 1px solid #e3e7eb;
+  border-radius: 7px;
+  background: #f7f9fb;
+  color: #27364b;
+  font-size: 12px;
+}
+.workspace .chat-column {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.workspace .chat-column > .chat {
+  height: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.pending-message {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px 20px;
+  padding: 14px 16px;
+  border: 1px solid #e5ddc6;
+  border-radius: 12px;
+  background: #fffaf0;
+  color: #665935;
+  font-size: 12px;
+}
+.pending-message p {
+  margin: 6px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pending-message small {
+  color: #84785a;
+}
+.pending-message > div:last-child {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.pending-message button {
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1px solid #e5ddc6;
+  background: white;
+  color: #665935;
+  cursor: pointer;
+}

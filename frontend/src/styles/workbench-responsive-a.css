@@ -1,0 +1,90 @@
+@media (max-width: 1200px) {
+  .workspace .navigation {
+    width: 200px;
+  }
+  .workspace .navigation.collapsed {
+    width: 0;
+  }
+  .workspace .timeline-content {
+    padding: 18px;
+  }
+  .workspace .tool-state {
+    gap: 5px;
+  }
+}
+@media (max-width: 950px) {
+  .workspace .navigation {
+    top: 54px;
+    width: min(260px, 100vw);
+  }
+  .workspace .navigation.collapsed {
+    width: 0;
+  }
+  .workspace .mobile-switch {
+    background: #f0f4ef;
+    border-radius: 7px;
+    padding: 2px;
+    gap: 1px;
+  }
+  .workspace .mobile-switch button {
+    border: 0;
+    padding: 5px 10px;
+    font-size: 10px;
+  }
+  .workspace .mobile-switch button.selected {
+    background: white;
+    color: #548060;
+    box-shadow: 0 1px 4px #273f2510;
+  }
+}
+@media (max-width: 650px) {
+  .workspace .workspace-toolbar {
+    padding: 8px 12px;
+    gap: 7px;
+  }
+  .workspace .workspace-toolbar > span {
+    display: none;
+  }
+  .workspace .timeline-content {
+    padding: 13px;
+  }
+  .workspace .composer {
+    width: calc(100% - 20px);
+    margin: 0 auto 10px;
+    padding: 9px 11px;
+  }
+  .workspace .composer > div small {
+    font-size: 9px;
+  }
+  .workspace .tool-title {
+    gap: 3px;
+    flex-direction: column;
+  }
+  .workspace .tool-title strong {
+    font-size: 11px;
+  }
+  .workspace .tool-title code {
+    font-size: 9px;
+  }
+  .workspace .tool-heading {
+    gap: 6px;
+    padding: 8px 9px;
+  }
+  .workspace .tool-state {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .workspace .tool-duration {
+    font-size: 9px;
+    min-width: 0;
+  }
+  .workspace .tool-detail-footer {
+    font-size: 8px;
+    gap: 6px;
+  }
+  .workspace .course-plan summary span {
+    display: block;
+    margin-left: 13px;
+    line-height: 1.5;
+  }
+}
