@@ -8,12 +8,13 @@ import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 const dir = await mkdtemp(fileURLToPath(new URL('../data/ui-test-', import.meta.url)));
 const output = await build({
-  entryPoints: [fileURLToPath(new URL('../frontend/src/ToolCard.tsx', import.meta.url))],
+  entryPoints: [fileURLToPath(new URL('../frontend/src/components/ui/ToolCard.tsx', import.meta.url))],
   bundle: true,
   platform: 'node',
   format: 'esm',
   jsx: 'automatic',
   external: ['react', 'react/jsx-runtime'],
+  alias: { '@': fileURLToPath(new URL('../frontend/src', import.meta.url)) },
   write: false,
 });
 const file = dir + '/tool-card.mjs';

@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Stage, WorkbenchEvent } from '../../contracts/generated';
-import { api } from './api';
-import { useTimeline } from './useTimeline';
-import { SessionSidebar } from './SessionSidebar';
-import { WorkspaceShell } from './WorkspaceShell';
-import { ChatTimeline } from './ChatTimeline';
-import { CoursePane, readPane, writePane, type CoursePaneHandle } from './CoursePane';
-import { audioController } from './audio';
-import { readPendingMessage, type PendingMessage } from './pendingMessage';
-import type { Capability, CourseSummary, Session, SessionSummary } from './types';
+import type { Stage, WorkbenchEvent } from '@/core/contracts';
+import { api } from '@/core/api';
+import { useTimeline } from '@/core/workbench/useTimeline';
+import { SessionSidebar } from '@/components/workspace/SessionSidebar';
+import { WorkspaceShell } from '@/components/workspace/WorkspaceShell';
+import { ChatTimeline } from '@/components/workspace/ChatTimeline';
+import { CoursePane, readPane, writePane, type CoursePaneHandle } from '@/components/workspace/CoursePane';
+import { audioController } from '@/core/audio';
+import { readPendingMessage, type PendingMessage } from '@/core/workbench/pendingMessage';
+import type { Capability, CourseSummary, Session, SessionSummary } from '@/core/types';
 export function App() {
   const [capabilities, setCapabilities] = useState<Record<string, Capability>>({}),
     [courses, setCourses] = useState<CourseSummary[]>([]),

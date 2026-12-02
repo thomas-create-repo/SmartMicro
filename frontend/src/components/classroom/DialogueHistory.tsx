@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ClassroomDialogue, ClassroomEvent } from '../../contracts/generated';
-import { api } from './api';
+import type { ClassroomDialogue, ClassroomEvent } from '@/core/contracts';
+import { api } from '@/core/api';
 
 const TOOLS: Record<string, string> = {
   read_classroom_context: '读取课堂证据',

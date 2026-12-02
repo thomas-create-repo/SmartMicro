@@ -1,14 +1,14 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { Action, Scene, Stage } from '../../contracts/generated';
-import type { Session } from './types';
-import { api, ApiError } from './api';
-import { Player, type PlayerHandle } from './Player';
-import { Slide } from './SceneView';
-import { audioController } from './audio';
-import { NarrationPanel, type Draft, type NarrationJob } from './NarrationPanel';
-import { TeacherVoice } from './TeacherVoice';
-import { Classroom } from './Classroom';
+import type { Action, Scene, Stage } from '@/core/contracts';
+import type { Session } from '@/core/types';
+import { api, ApiError } from '@/core/api';
+import { Player, type PlayerHandle } from '@/components/classroom/Player';
+import { Slide } from '@/components/classroom/SceneView';
+import { audioController } from '@/core/audio';
+import { NarrationPanel, type Draft, type NarrationJob } from '@/components/workspace/NarrationPanel';
+import { TeacherVoice } from '@/components/workspace/TeacherVoice';
+import { Classroom } from '@/components/classroom/Classroom';
 export type CoursePaneHandle = { requestNavigation: (action: () => void) => boolean };
 type PaneState = { visible: boolean; consumed: boolean; selectedSceneId: string | null };
 export function readPane(stageId: string): PaneState {

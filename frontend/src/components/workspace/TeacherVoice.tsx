@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import type { Stage } from '../../contracts/generated';
-import { api } from './api';
-import { audioController } from './audio';
+import type { Stage } from '@/core/contracts';
+import { api } from '@/core/api';
+import { audioController } from '@/core/audio';
 
 type VoiceCatalog = { model: string; voices: { id: string; name: string; sampleAudioId?: string }[] };
 

@@ -1,6 +1,6 @@
-import type { Action, Scene, Stage } from '../../contracts/generated';
-import { statusNames } from './types';
-import { audioController } from './audio';
+import type { Action, Scene, Stage } from '@/core/contracts';
+import { statusNames } from '@/core/types';
+import { audioController } from '@/core/audio';
 export type Draft = { text: string; baseText: string; expectedRevision: number; requestId: string; error?: string };
 export type NarrationJob = {
   id: string;

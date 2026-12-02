@@ -1,9 +1,9 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import type { Scene, Stage, PlaybackCursor } from '../../contracts/generated';
-import { SceneView } from './SceneView';
-import type { SimulationBridge } from './bridge';
-import { api } from './api';
-import { audioController } from './audio';
+import type { Scene, Stage, PlaybackCursor } from '@/core/contracts';
+import { SceneView } from '@/components/classroom/SceneView';
+import type { SimulationBridge } from '@/core/bridge';
+import { api } from '@/core/api';
+import { audioController } from '@/core/audio';
 
 export type Grade = {
   status: string;

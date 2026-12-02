@@ -1,4 +1,4 @@
-import type { Scene } from '../../contracts/generated';
+import type { Scene } from '@/core/contracts';
 export type Reply = {
   state: Record<string, unknown>;
   observation: unknown;

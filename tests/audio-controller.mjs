@@ -20,7 +20,7 @@ class FakeAudio {
 let sequence = 0;
 const context = { exports: {}, Audio: FakeAudio, crypto: { randomUUID: () => String(++sequence) } };
 vm.runInNewContext(
-  ts.transpileModule(readFileSync(new URL('../frontend/src/audio.ts', import.meta.url), 'utf8'), {
+  ts.transpileModule(readFileSync(new URL('../frontend/src/core/audio.ts', import.meta.url), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText,
   context,

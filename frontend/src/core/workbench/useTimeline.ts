@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import type { TimelineNode, WorkbenchEvent } from '../../contracts/generated';
-import { api } from './api';
+import type { TimelineNode, WorkbenchEvent } from '@/core/contracts';
+import { api } from '@/core/api';
 export type TimelinePage = { nodes: TimelineNode[]; snapshotSeq: number; before: number | null; version: number };
-export { mergeNodes } from './timelineMerge';
-import { mergeNodes } from './timelineMerge';
+export { mergeNodes } from '@/core/workbench/timelineMerge';
+import { mergeNodes } from '@/core/workbench/timelineMerge';
 export function useTimeline(
   sid: string | undefined,
   onEvent: (event: WorkbenchEvent) => void,

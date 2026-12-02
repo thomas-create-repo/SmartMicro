@@ -1,4 +1,4 @@
-import type { Plan, Stage } from '../../contracts/generated';
+import type { Plan, Stage } from '@/core/contracts';
 export type Question = {
   id: string;
   kind: string;

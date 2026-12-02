@@ -11,6 +11,8 @@
     "skipLibCheck": true,
     "allowImportingTsExtensions": true,
     "noEmit": true,
+    "baseUrl": ".",
+    "paths": { "@/*": ["frontend/src/*"] },
     "types": ["node"]
   },
   "include": ["frontend/src", "frontend/vite.config.ts", "agent-runtime", "contracts/generated.ts"]

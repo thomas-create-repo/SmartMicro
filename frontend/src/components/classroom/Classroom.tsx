@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ClassroomSession, ClassroomEvent, PlaybackCursor, Stage } from '../../contracts/generated';
-import { api } from './api';
-import { Player, emptyCursor, type PlayerHandle, type Grade } from './Player';
-import { audioController } from './audio';
-import { DialogueHistory } from './DialogueHistory';
+import type { ClassroomSession, ClassroomEvent, PlaybackCursor, Stage } from '@/core/contracts';
+import { api } from '@/core/api';
+import { Player, emptyCursor, type PlayerHandle, type Grade } from '@/components/classroom/Player';
+import { audioController } from '@/core/audio';
+import { DialogueHistory } from '@/components/classroom/DialogueHistory';
 
 const STATES: Record<string, string> = {
   paused: '等待开始',

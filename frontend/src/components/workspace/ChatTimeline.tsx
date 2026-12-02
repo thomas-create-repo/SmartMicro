@@ -3,12 +3,12 @@ import { Streamdown } from 'streamdown';
 import { createMathPlugin } from '@streamdown/math';
 const math = createMathPlugin({ singleDollarTextMath: true });
 import { useStickToBottom } from 'use-stick-to-bottom';
-import type { TimelineNode, Plan } from '../../contracts/generated';
-import type { Question, Session } from './types';
-import { statusNames } from './types';
-import { ToolCard } from './ToolCard';
-import { Icon } from './Icon';
-import { SkillComposer } from './SkillComposer';
+import type { TimelineNode, Plan } from '@/core/contracts';
+import type { Question, Session } from '@/core/types';
+import { statusNames } from '@/core/types';
+import { ToolCard } from '@/components/ui/ToolCard';
+import { Icon } from '@/components/ui/Icon';
+import { SkillComposer } from '@/components/workspace/SkillComposer';
 function ToolGroup({ nodes }: { nodes: TimelineNode[] }) {
   const [open, setOpen] = useState(
     () => nodes.map((n) => localStorage.getItem('group:' + n.id)).find((v) => v !== null) !== 'false',

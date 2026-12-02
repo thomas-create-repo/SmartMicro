@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readPendingMessage } from '../frontend/src/pendingMessage.ts';
+import { readPendingMessage } from '../frontend/src/core/workbench/pendingMessage.ts';
 const data = new Map();
 globalThis.localStorage = { getItem: (key) => data.get(key) ?? null };
 test('pending legacy payload survives byte-for-byte semantic fields independent of draft/preview', () => {

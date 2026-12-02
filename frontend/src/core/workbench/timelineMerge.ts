@@ -1,4 +1,4 @@
-import type { TimelineNode } from '../../contracts/generated';
+import type { TimelineNode } from '@/core/contracts';
 export function mergeNodes(prior: TimelineNode[], incoming: TimelineNode[]) {
   const map = new Map(prior.map((n) => [n.id, n]));
   for (const n of incoming) {

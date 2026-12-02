@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mergeNodes } from '../frontend/src/timelineMerge.ts';
+import { mergeNodes } from '../frontend/src/core/workbench/timelineMerge.ts';
 const a = { id: 'a', firstSeq: 2, lastSeq: 3, data: { text: 'first' } };
 const b = { id: 'b', firstSeq: 4, lastSeq: 4, data: { name: 'check_scene' } };
 const full = { ...a, lastSeq: 8, data: { text: 'final' } };

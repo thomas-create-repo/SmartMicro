@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent } from 'react';
-import type { Capability, CourseSummary, SessionSummary } from './types';
-import { Icon } from './Icon';
+import type { Capability, CourseSummary, SessionSummary } from '@/core/types';
+import { Icon } from '@/components/ui/Icon';
 export function SessionSidebar({
   sessions,
   courses,

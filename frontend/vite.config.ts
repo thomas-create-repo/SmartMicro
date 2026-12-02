@@ -9,6 +9,7 @@ export default defineConfig(({ mode }) => {
     root: fileURLToPath(new URL('.', import.meta.url)),
     envDir: projectRoot,
     esbuild: { jsx: 'automatic' },
+    resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
     server: { host: '127.0.0.1', proxy: { '/api': backendOrigin } },
     build: {
       outDir: 'dist',

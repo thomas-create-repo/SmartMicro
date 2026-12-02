@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { api } from './api';
-import { SceneView } from './SceneView';
-import type { Scene, Stage } from '../../contracts/generated';
-import type { SimulationBridge } from './bridge';
+import { api } from '@/core/api';
+import { SceneView } from '@/components/classroom/SceneView';
+import type { Scene, Stage } from '@/core/contracts';
+import type { SimulationBridge } from '@/core/bridge';
 
 declare global {
   interface Window {

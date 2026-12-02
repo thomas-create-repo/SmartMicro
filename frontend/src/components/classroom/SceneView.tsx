@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import katex from 'katex';
-import type { Element, Scene, Stage } from '../../contracts/generated';
-import { simulationDocument, type SimulationBridge, type Reply } from './bridge';
+import type { Element, Scene, Stage } from '@/core/contracts';
+import { simulationDocument, type SimulationBridge, type Reply } from '@/core/bridge';
 
 function Chart({ element: e }: { element: Element }) {
   const points = e.points || [],

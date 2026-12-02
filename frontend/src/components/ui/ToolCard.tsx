@@ -1,8 +1,8 @@
 import { useEffect, useId, useState } from 'react';
-import type { TimelineNode } from '../../contracts/generated';
-import { statusNames, toolNames } from './types';
-import { api } from './api';
-import { Icon } from './Icon';
+import type { TimelineNode } from '@/core/contracts';
+import { statusNames, toolNames } from '@/core/types';
+import { api } from '@/core/api';
+import { Icon } from '@/components/ui/Icon';
 
 type ResultDetails = {
   available: boolean;
