@@ -53,7 +53,7 @@ class TtsTests(unittest.IsolatedAsyncioTestCase):
 
         self.providers.client = httpx.AsyncClient(transport=httpx.MockTransport(handle))
         self.dns = patch(
-            "backend.smartmicro.infra.providers.socket.getaddrinfo",
+            "backend.smartmicro.infra.providers.network.socket.getaddrinfo",
             return_value=[(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("198.18.0.1", 443))],
         )
         self.dns.start()
@@ -103,7 +103,7 @@ class TtsTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_private_dns_rejected(self):
         with patch(
-            "backend.smartmicro.infra.providers.socket.getaddrinfo",
+            "backend.smartmicro.infra.providers.network.socket.getaddrinfo",
             return_value=[(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("10.0.0.1", 443))],
         ):
             with self.assertRaises(DomainError) as error:
