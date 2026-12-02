@@ -1,7 +1,7 @@
 """Durable tool receipts. Audit and replay do not grant write permission."""
 
-from .courses import fail
 from .models import digest
+from .smartmicro.domain.shared.errors import fail
 from .store import now
 from .tool_result import failure, project, safe
 

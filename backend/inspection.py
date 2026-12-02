@@ -6,7 +6,6 @@ from contextlib import asynccontextmanager
 from urllib.parse import urlencode, urlparse
 
 from .config import settings
-from .courses import DomainError, fail
 from .models import (
     Stage,
     audio_signature,
@@ -17,6 +16,7 @@ from .models import (
     uid,
     visual_fingerprint,
 )
+from .smartmicro.domain.shared.errors import DomainError, fail
 from .store import now
 
 

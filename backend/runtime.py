@@ -6,10 +6,10 @@ from pathlib import Path
 from pydantic import Field
 
 from .config import ROOT, settings
-from .courses import fail
 from .legacy_tasks import historical_tasks
 from .models import Model, digest, uid
 from .run_context import RunContext
+from .smartmicro.domain.shared.errors import fail
 from .store import now
 from .tool_result import failure
 

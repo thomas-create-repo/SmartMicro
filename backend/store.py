@@ -85,7 +85,7 @@ class Store:
         There is no automatic GC. Use this method for future cleanup instead of
         deleting files directly; old classroom references remain pinned.
         """
-        from .courses import fail
+        from .smartmicro.domain.shared.errors import fail
 
         with self.transaction():
             record = self.get("media", media_id)
@@ -243,7 +243,7 @@ class Store:
             self.put("migration", "multi-course-run-targets-v2", {"version": 2, "createdAt": now()})
 
     def require_session(self, sid):
-        from .courses import fail
+        from .smartmicro.domain.shared.errors import fail
 
         if not self.owned("session", sid):
             fail("ACCESS_OWNER", "对话不存在或不属于当前本地用户")
@@ -251,7 +251,7 @@ class Store:
 
     def link_course(self, sid, stage_id, active=False):
         if not self.owned("stage", stage_id):
-            from .courses import fail
+            from .smartmicro.domain.shared.errors import fail
 
             fail("ACCESS_OWNER", "课程不属于当前本地用户")
         session = self.require_session(sid)
@@ -444,7 +444,7 @@ class Store:
 
     def session(self, stage_id: str | None = None) -> dict:
         if stage_id and not self.owned("stage", stage_id):
-            from .courses import fail
+            from .smartmicro.domain.shared.errors import fail
 
             fail("ACCESS_OWNER", "不能关联无归属课程")
         body = {

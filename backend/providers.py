@@ -14,8 +14,8 @@ import httpx
 from bs4 import BeautifulSoup
 
 from .config import ROOT, settings
-from .courses import DomainError, fail
 from .models import digest, uid
+from .smartmicro.domain.shared.errors import DomainError, fail
 from .store import now
 
 BAILIAN_VOICES = {

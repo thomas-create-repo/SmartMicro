@@ -4,8 +4,8 @@ import copy
 import re
 from contextvars import ContextVar
 
-from .courses import fail
 from .models import digest
+from .smartmicro.domain.shared.errors import fail
 from .store import now
 
 active_operation = ContextVar("active_operation", default=None)

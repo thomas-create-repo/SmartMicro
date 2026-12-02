@@ -1,11 +1,11 @@
 from .config import settings
-from .courses import fail
 from .document_tools import cursor, cursor_index, grep, page_text, read
 from .legacy_tasks import pending_page
 from .models import Action, Model, Scene, Stage, Teacher, digest, uid
 from .operations import OperationRecord
 from .providers import validate_teacher
 from .run_context import RunContext, active_operation
+from .smartmicro.domain.shared.errors import fail
 from .tool_args import TOOLS
 from .tool_result import stage_summary, success
 

@@ -13,12 +13,13 @@ from .classroom_models import ClassroomAck, ClassroomCommand, ClassroomProgress,
 from .classroom_runtime import ClassroomRuntime
 from .classrooms import Classrooms
 from .config import ROOT, settings
-from .courses import Courses, DomainError, fail
+from .courses import Courses
 from .inspection import Inspection
 from .models import Model, digest
 from .narration import Narration, NarrationRequest, SpeechEdit, TeacherVoiceEdit
 from .providers import Providers
 from .runtime import Message, Runtime
+from .smartmicro.domain.shared.errors import DomainError, fail
 from .store import Store, now
 from .tool_summary import parameter_details, safe
 from .tools import Tools

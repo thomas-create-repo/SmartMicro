@@ -7,8 +7,8 @@ import re
 import jsonpointer
 from bs4 import BeautifulSoup
 
-from .courses import fail
 from .models import digest
+from .smartmicro.domain.shared.errors import fail
 from .tool_result import scene_tree
 
 

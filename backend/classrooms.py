@@ -15,9 +15,9 @@ from .classroom_models import (
 )
 from .classroom_tools import available_tool_names
 from .config import settings
-from .courses import fail
 from .models import Action, Stage, Teacher, digest, uid
 from .providers import validate_teacher, voice_catalog
+from .smartmicro.domain.shared.errors import fail
 from .store import now
 
 

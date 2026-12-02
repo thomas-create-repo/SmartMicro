@@ -3,8 +3,8 @@
 import json
 
 from .classroom_models import ClassroomDialogue
-from .courses import fail
 from .models import uid
+from .smartmicro.domain.shared.errors import fail
 from .store import now
 
 

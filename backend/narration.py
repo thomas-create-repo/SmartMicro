@@ -5,9 +5,9 @@ import asyncio
 from pydantic import Field
 
 from .config import settings
-from .courses import fail
 from .models import Model, Teacher, audio_signature, digest, uid
 from .providers import validate_teacher
+from .smartmicro.domain.shared.errors import fail
 from .store import now
 
 

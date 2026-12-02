@@ -16,8 +16,8 @@ from langgraph.types import Command, interrupt
 from .classroom_model import ClassroomModel
 from .classroom_prompts import actor_prompt, director_prompt
 from .classroom_tools import capability_instructions, tool_schemas
-from .courses import DomainError, fail
 from .models import Teacher, digest, uid
+from .smartmicro.domain.shared.errors import DomainError, fail
 
 event_identity = ContextVar("classroom_event_identity", default=None)
 

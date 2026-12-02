@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import config
-from .courses import fail
+from .smartmicro.domain.shared.errors import fail
 
 TEXT_SUFFIXES = {".md", ".txt", ".json", ".yaml", ".yml", ".css", ".js", ".html"}
 LEGACY_ALIASES = {

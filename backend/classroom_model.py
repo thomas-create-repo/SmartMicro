@@ -6,7 +6,7 @@ from collections.abc import Callable
 import httpx
 
 from .config import settings
-from .courses import fail
+from .smartmicro.domain.shared.errors import fail
 
 
 def response_input(messages):

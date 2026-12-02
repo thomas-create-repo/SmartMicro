@@ -19,17 +19,8 @@ from .models import (
     visual_fingerprint,
 )
 from .patch_result import patch_result
+from .smartmicro.domain.shared.errors import DomainError, fail  # noqa: F401
 from .store import Store, now
-
-
-class DomainError(Exception):
-    def __init__(self, code: str, message: str):
-        self.code, self.message = code, message
-        super().__init__(message)
-
-
-def fail(code, message):
-    raise DomainError(code, message)
 
 
 class Courses:
