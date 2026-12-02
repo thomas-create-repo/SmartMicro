@@ -24,8 +24,9 @@ config.settings.openmaic_origin = "http://127.0.0.1:8011"
 from fastapi.responses import JSONResponse  # noqa: E402
 
 from backend import app as service  # noqa: E402
-from backend.models import Plan, PlanPage, Stage, Teacher, digest  # noqa: E402
-from backend.store import now  # noqa: E402
+from backend.smartmicro.domain.course.models import Plan, PlanPage, Stage, Teacher  # noqa: E402
+from backend.smartmicro.domain.shared.model import digest  # noqa: E402
+from backend.smartmicro.infra.store import now  # noqa: E402
 
 ui_attempts = []
 

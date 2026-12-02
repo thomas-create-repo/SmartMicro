@@ -6,7 +6,7 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
-from ...smartmicro.domain.shared.errors import DomainError
+from backend.smartmicro.domain.shared.errors import DomainError
 
 CONFLICT_CODES = {
     "REVISION_CONFLICT",

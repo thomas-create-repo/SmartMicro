@@ -8,14 +8,15 @@ from unittest.mock import patch
 import httpx
 from test_tool_contracts import classroom
 
-from backend.config import settings
-from backend.models import Action, audio_signature, digest
+from backend.smartmicro.domain.course.models import Action, audio_signature
+from backend.smartmicro.domain.shared.model import digest
+from backend.smartmicro.infra.config import settings
 
 
 class ClassroomApiTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.temp = tempfile.TemporaryDirectory()
-        self.patch = patch("backend.config.ROOT", Path(self.temp.name))
+        self.patch = patch("backend.smartmicro.infra.config.ROOT", Path(self.temp.name))
         self.patch.start()
         self.tts_provider = patch.object(settings, "tts_provider", "bailian")
         self.tts_provider.start()
@@ -98,7 +99,7 @@ class ClassroomApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.json()["state"], "version_conflict")
 
     async def test_classroom_media_pin_survives_course_changes_and_cleanup(self):
-        from backend.courses import DomainError
+        from backend.smartmicro.domain.course.service import DomainError
 
         media_dir = Path(self.temp.name) / "data/media"
         media_dir.mkdir(parents=True)
@@ -161,7 +162,7 @@ class ClassroomApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(saved.scenes[0].actions[-1].topic, "新的讨论")
 
     async def test_quiz_evidence_is_actual_and_classroom_scoped(self):
-        from backend.models import Stage
+        from backend.smartmicro.domain.course.models import Stage
 
         value = self.stage.model_dump()
         value["approvedPlan"]["pages"][1]["type"] = "quiz"
@@ -241,7 +242,7 @@ class ClassroomApiTests(unittest.IsolatedAsyncioTestCase):
     async def test_legacy_command_hash_replay(self):
         room = await self.create()
         cid = room["id"]
-        from backend.classroom_models import ClassroomCommand
+        from backend.smartmicro.domain.classroom.models import ClassroomCommand
 
         args = ClassroomCommand(requestId="old", controllerId="browser", kind="pause")
         old = args.model_dump(exclude={"confirmEnd", "expectedDialogueId", "expectedGeneration"})

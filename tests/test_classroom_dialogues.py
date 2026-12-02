@@ -8,9 +8,9 @@ from copy import deepcopy
 
 import test_classroom_runtime as fixtures
 
-from backend.classroom_models import ClassroomAck, ClassroomCommand, NewClassroom, PlaybackCursor
-from backend.classroom_runtime import RoundState
-from backend.courses import DomainError
+from backend.smartmicro.domain.classroom.models import ClassroomAck, ClassroomCommand, NewClassroom, PlaybackCursor
+from backend.smartmicro.domain.classroom.runtime import RoundState
+from backend.smartmicro.domain.course.service import DomainError
 
 
 class DirectorModel(fixtures.FakeModel):

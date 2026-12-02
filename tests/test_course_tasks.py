@@ -8,15 +8,16 @@ from unittest.mock import AsyncMock, patch
 
 from test_tool_contracts import classroom
 
-from backend.courses import Courses, DomainError
-from backend.inspection import Inspection
-from backend.models import digest, program_fingerprint, visual_fingerprint
-from backend.narration import Narration
-from backend.providers import Providers
-from backend.runtime import Message, Runtime
-from backend.store import Store
-from backend.tool_args import TOOLS
-from backend.tools import Tools
+from backend.smartmicro.agent.tools.args import TOOLS
+from backend.smartmicro.agent.tools.registry import Tools
+from backend.smartmicro.domain.course.models import program_fingerprint, visual_fingerprint
+from backend.smartmicro.domain.course.service import Courses, DomainError
+from backend.smartmicro.domain.narration.service import Narration
+from backend.smartmicro.domain.session.runtime import Message, Runtime
+from backend.smartmicro.domain.shared.model import digest
+from backend.smartmicro.infra.inspection import Inspection
+from backend.smartmicro.infra.providers import Providers
+from backend.smartmicro.infra.store import Store
 
 
 def own(store, stage):
@@ -28,7 +29,7 @@ def own(store, stage):
 class TaskFreeContracts(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.root = patch("backend.config.ROOT", Path(self.tmp.name))
+        self.root = patch("backend.smartmicro.infra.config.ROOT", Path(self.tmp.name))
         self.root.start()
         self.store = Store(Path(self.tmp.name) / "db.sqlite3")
         self.c = Courses(self.store)

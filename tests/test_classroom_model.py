@@ -3,10 +3,10 @@ import unittest
 
 import httpx
 
-from backend.classroom_model import ClassroomModel
-from backend.classroom_tools import tool_schemas
-from backend.config import Settings
-from backend.courses import DomainError
+from backend.smartmicro.domain.classroom.llm import ClassroomModel
+from backend.smartmicro.domain.classroom.tools import tool_schemas
+from backend.smartmicro.domain.course.service import DomainError
+from backend.smartmicro.infra.config import Settings
 
 
 class ModelStreamTests(unittest.IsolatedAsyncioTestCase):

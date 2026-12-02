@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from urllib.parse import urlsplit
 
-from ...config import settings
+from backend.smartmicro.infra.config import settings
 
 
 def same_site_origin(origin: str | None, host: str | None) -> bool:

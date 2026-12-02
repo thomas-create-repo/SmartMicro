@@ -8,8 +8,9 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 
-from .. import config
-from ..smartmicro.domain.shared.errors import DomainError
+from backend.smartmicro.domain.shared.errors import DomainError
+
+from ..smartmicro.infra import config
 from .container import AppContainer
 from .middleware.errors import domain_error, key_error, validation_error
 from .middleware.scope import request_scope

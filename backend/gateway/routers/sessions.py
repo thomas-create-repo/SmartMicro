@@ -8,10 +8,11 @@ import json
 from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
 
-from ...models import digest
-from ...runtime import Message
-from ...smartmicro.domain.shared.errors import fail
-from ...tool_summary import parameter_details, safe
+from backend.smartmicro.agent.tools.summary import parameter_details, safe
+from backend.smartmicro.domain.session.runtime import Message
+from backend.smartmicro.domain.shared.errors import fail
+from backend.smartmicro.domain.shared.model import digest
+
 from ..deps import ContainerDep
 from ..schemas.sessions import ActiveCourse, NewSession
 

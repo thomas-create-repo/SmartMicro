@@ -11,9 +11,10 @@ from unittest.mock import patch
 import uvicorn
 
 from backend import config
-from backend.config import ROOT, settings
-from backend.models import Plan, PlanPage, Stage, Teacher, digest
-from backend.store import now
+from backend.smartmicro.domain.course.models import Plan, PlanPage, Stage, Teacher
+from backend.smartmicro.domain.shared.model import digest
+from backend.smartmicro.infra.config import ROOT, settings
+from backend.smartmicro.infra.store import now
 
 
 async def main():

@@ -9,16 +9,16 @@ from __future__ import annotations
 
 import os
 
-from ..classroom_runtime import ClassroomRuntime
-from ..classrooms import Classrooms
-from ..config import settings
-from ..courses import Courses
-from ..inspection import Inspection
-from ..narration import Narration
-from ..providers import Providers
-from ..runtime import Runtime
-from ..store import Store
-from ..tools import Tools
+from backend.smartmicro.agent.tools.registry import Tools
+from backend.smartmicro.domain.classroom.runtime import ClassroomRuntime
+from backend.smartmicro.domain.classroom.service import Classrooms
+from backend.smartmicro.domain.course.service import Courses
+from backend.smartmicro.domain.narration.service import Narration
+from backend.smartmicro.domain.session.runtime import Runtime
+from backend.smartmicro.infra.config import settings
+from backend.smartmicro.infra.inspection import Inspection
+from backend.smartmicro.infra.providers import Providers
+from backend.smartmicro.infra.store import Store
 
 
 class AppContainer:

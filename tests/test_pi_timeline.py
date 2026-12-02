@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from backend.store import Store
+from backend.smartmicro.infra.store import Store
 
 
 class TimelineTests(unittest.TestCase):

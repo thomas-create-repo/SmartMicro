@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from ...models import digest
-from ...narration import NarrationRequest, SpeechEdit, TeacherVoiceEdit
-from ...smartmicro.domain.shared.errors import fail
-from ...store import now
+from backend.smartmicro.domain.narration.service import NarrationRequest, SpeechEdit, TeacherVoiceEdit
+from backend.smartmicro.domain.shared.errors import fail
+from backend.smartmicro.domain.shared.model import digest
+from backend.smartmicro.infra.store import now
+
 from ..deps import ContainerDep
 from ..schemas.courses import Attempt
 

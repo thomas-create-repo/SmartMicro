@@ -6,14 +6,21 @@ from copy import deepcopy
 from pathlib import Path
 from unittest.mock import patch
 
-from backend.classroom_models import ClassroomAck, ClassroomCommand, ClassroomProgress, NewClassroom, PlaybackCursor
-from backend.classroom_runtime import ClassroomRuntime
-from backend.classroom_tools import available_tool_names, capability_instructions, tool_schemas
-from backend.classrooms import Classrooms
-from backend.config import Settings, settings
-from backend.courses import Courses, DomainError
-from backend.models import Plan, PlanPage, Scene, Stage, Teacher, digest
-from backend.store import Store
+from backend.smartmicro.domain.classroom.models import (
+    ClassroomAck,
+    ClassroomCommand,
+    ClassroomProgress,
+    NewClassroom,
+    PlaybackCursor,
+)
+from backend.smartmicro.domain.classroom.runtime import ClassroomRuntime
+from backend.smartmicro.domain.classroom.service import Classrooms
+from backend.smartmicro.domain.classroom.tools import available_tool_names, capability_instructions, tool_schemas
+from backend.smartmicro.domain.course.models import Plan, PlanPage, Scene, Stage, Teacher
+from backend.smartmicro.domain.course.service import Courses, DomainError
+from backend.smartmicro.domain.shared.model import digest
+from backend.smartmicro.infra.config import Settings, settings
+from backend.smartmicro.infra.store import Store
 
 
 class LocalSettings(Settings):
@@ -423,7 +430,7 @@ class ClassroomTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.rooms.get(self.cid)["state"], "paused")
 
     async def test_failed_tts_explicit_text_only_and_cached_replay(self):
-        from backend.courses import fail
+        from backend.smartmicro.domain.course.service import fail
 
         original = self.tts.tts
 
@@ -1218,7 +1225,7 @@ if __name__ == "__main__":
         async def no_delay(seconds):
             return None
 
-        with patch("backend.classroom_runtime.asyncio.sleep", no_delay):
+        with patch("backend.smartmicro.domain.classroom.runtime.asyncio.sleep", no_delay):
             await self.runtime.timeout_receipt(self.cid, pending)
         current = self.rooms.get(self.cid)
         self.assertEqual(current["state"], "interrupted")

@@ -9,12 +9,13 @@ from unittest.mock import AsyncMock, patch
 
 import httpx
 
-from backend.config import settings
-from backend.courses import Courses, DomainError
-from backend.models import Action, Plan, PlanPage, Scene, Stage, Teacher, audio_signature, digest
-from backend.narration import Narration, NarrationRequest, TeacherVoiceEdit
-from backend.providers import Providers, bailian_media_url, validate_teacher
-from backend.store import Store
+from backend.smartmicro.domain.course.models import Action, Plan, PlanPage, Scene, Stage, Teacher, audio_signature
+from backend.smartmicro.domain.course.service import Courses, DomainError
+from backend.smartmicro.domain.narration.service import Narration, NarrationRequest, TeacherVoiceEdit
+from backend.smartmicro.domain.shared.model import digest
+from backend.smartmicro.infra.config import settings
+from backend.smartmicro.infra.providers import Providers, bailian_media_url, validate_teacher
+from backend.smartmicro.infra.store import Store
 
 HOST = "dashscope-result-bj.oss-cn-beijing.aliyuncs.com"
 URL = f"http://{HOST}/sample.wav?Expires=4102444800&Signature=a%2Bb%3D"
@@ -33,7 +34,7 @@ def wav():
 class TtsTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.directory = tempfile.TemporaryDirectory()
-        self.config = patch("backend.config.ROOT", Path(self.directory.name))
+        self.config = patch("backend.smartmicro.infra.config.ROOT", Path(self.directory.name))
         self.config.start()
         self.provider = patch.object(settings, "tts_provider", "bailian")
         self.provider.start()
@@ -52,7 +53,7 @@ class TtsTests(unittest.IsolatedAsyncioTestCase):
 
         self.providers.client = httpx.AsyncClient(transport=httpx.MockTransport(handle))
         self.dns = patch(
-            "backend.providers.socket.getaddrinfo",
+            "backend.smartmicro.infra.providers.socket.getaddrinfo",
             return_value=[(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("198.18.0.1", 443))],
         )
         self.dns.start()
@@ -102,7 +103,7 @@ class TtsTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_private_dns_rejected(self):
         with patch(
-            "backend.providers.socket.getaddrinfo",
+            "backend.smartmicro.infra.providers.socket.getaddrinfo",
             return_value=[(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("10.0.0.1", 443))],
         ):
             with self.assertRaises(DomainError) as error:

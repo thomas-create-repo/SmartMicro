@@ -6,8 +6,8 @@ import sqlite3
 import tempfile
 from pathlib import Path
 
-from backend.config import ROOT
-from backend.store import Store
+from backend.smartmicro.infra.config import ROOT
+from backend.smartmicro.infra.store import Store
 
 KINDS = (
     "stage",
@@ -55,7 +55,7 @@ def main():
             assert stage_id == active
             if stage_id:
                 assert store.find("stage", stage_id)
-        from backend.models import uid
+        from backend.smartmicro.domain.shared.model import uid
 
         original = store.list("stage")[0]
         new = {**original, "id": uid("rollback_probe")}

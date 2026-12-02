@@ -8,12 +8,12 @@ from unittest.mock import AsyncMock, patch
 
 from pydantic import ValidationError
 
-from backend.config import ROOT, settings
-from backend.courses import Courses, DomainError
-from backend.document_tools import grep, read
-from backend.export_contracts import tool_parameters
-from backend.inspection import Inspection
-from backend.models import (
+from backend.smartmicro.agent.contracts.export import tool_parameters
+from backend.smartmicro.agent.tools.args import TOOLS, Check, Grep, Read
+from backend.smartmicro.agent.tools.documents import grep, read
+from backend.smartmicro.agent.tools.registry import Tools
+from backend.smartmicro.agent.tools.result import success
+from backend.smartmicro.domain.course.models import (
     Action,
     Plan,
     PlanPage,
@@ -22,18 +22,18 @@ from backend.models import (
     Stage,
     Teacher,
     audio_signature,
-    digest,
     program_fingerprint,
     render_fingerprint,
     visual_fingerprint,
 )
-from backend.narration import Narration
-from backend.providers import Providers
-from backend.runtime import Runtime
-from backend.store import Store
-from backend.tool_args import TOOLS, Check, Grep, Read
-from backend.tool_result import success
-from backend.tools import Tools
+from backend.smartmicro.domain.course.service import Courses, DomainError
+from backend.smartmicro.domain.narration.service import Narration
+from backend.smartmicro.domain.session.runtime import Runtime
+from backend.smartmicro.domain.shared.model import digest
+from backend.smartmicro.infra.config import ROOT, settings
+from backend.smartmicro.infra.inspection import Inspection
+from backend.smartmicro.infra.providers import Providers
+from backend.smartmicro.infra.store import Store
 
 
 def classroom():
@@ -69,7 +69,7 @@ def classroom():
 class Contracts(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.temp = tempfile.TemporaryDirectory()
-        self.patch = patch("backend.config.ROOT", Path(self.temp.name))
+        self.patch = patch("backend.smartmicro.infra.config.ROOT", Path(self.temp.name))
         self.patch.start()
         self.tts_provider = patch.object(settings, "tts_provider", "bailian")
         self.tts_provider.start()
@@ -779,7 +779,7 @@ class Contracts(unittest.IsolatedAsyncioTestCase):
             self.p.request.assert_not_called()
 
     async def test_visual_report_survives_audio_only_change_but_not_semantic_edit(self):
-        from backend.models import report_matches
+        from backend.smartmicro.domain.course.models import report_matches
 
         scene = self.stage.scenes[0]
         report = {

@@ -12,14 +12,14 @@ import httpx
 from test_course_tasks import own
 from test_tool_contracts import classroom
 
-from backend.courses import DomainError
-from backend.tool_args import TOOLS
+from backend.smartmicro.agent.tools.args import TOOLS
+from backend.smartmicro.domain.course.service import DomainError
 
 
 class NaturalApi(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.root = patch("backend.config.ROOT", Path(self.tmp.name))
+        self.root = patch("backend.smartmicro.infra.config.ROOT", Path(self.tmp.name))
         self.root.start()
         sys.modules.pop("backend.app", None)
         self.module = importlib.import_module("backend.app")

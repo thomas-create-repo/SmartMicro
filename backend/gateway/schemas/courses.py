@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pydantic import Field
 
-from ...models import Model
+from backend.smartmicro.domain.shared.model import Model
 
 
 class Attempt(Model):

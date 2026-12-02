@@ -9,7 +9,8 @@ from __future__ import annotations
 from fastapi import Request
 from fastapi.responses import JSONResponse
 
-from ...smartmicro.domain.shared.errors import DomainError
+from backend.smartmicro.domain.shared.errors import DomainError
+
 from .errors import domain_error_response
 from .origin import same_site_origin
 

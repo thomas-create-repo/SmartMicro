@@ -8,8 +8,9 @@ import json
 from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
 
-from ...classroom_models import ClassroomAck, ClassroomCommand, ClassroomProgress, NewClassroom
-from ...smartmicro.domain.shared.errors import DomainError, fail
+from backend.smartmicro.domain.classroom.models import ClassroomAck, ClassroomCommand, ClassroomProgress, NewClassroom
+from backend.smartmicro.domain.shared.errors import DomainError, fail
+
 from ..deps import ContainerDep
 
 router = APIRouter()

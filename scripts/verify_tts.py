@@ -14,11 +14,12 @@ import wave
 
 import httpx
 
-from backend.config import settings
-from backend.courses import DomainError
-from backend.models import Action, Teacher, audio_signature, digest, uid
-from backend.providers import Providers
-from backend.store import Store, now
+from backend.smartmicro.domain.course.models import Action, Teacher, audio_signature
+from backend.smartmicro.domain.course.service import DomainError
+from backend.smartmicro.domain.shared.model import digest, uid
+from backend.smartmicro.infra.config import settings
+from backend.smartmicro.infra.providers import Providers
+from backend.smartmicro.infra.store import Store, now
 
 
 def audio_evidence(body):

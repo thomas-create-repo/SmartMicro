@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ...models import Model
+from backend.smartmicro.domain.shared.model import Model
 
 
 class NewSession(Model):

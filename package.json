@@ -7,7 +7,7 @@
     "dev": "vite --config frontend/vite.config.ts",
     "build": "tsc --noEmit && vite build --config frontend/vite.config.ts",
     "agent": "node agent-runtime/main.ts",
-    "contracts": ".venv/bin/python -m backend.export_contracts",
+    "contracts": ".venv/bin/python -m backend.smartmicro.agent.contracts.export",
     "start": ".venv/bin/python -m backend",
     "test:py": ".venv/bin/python -m unittest discover -s tests",
     "test:node": "node --test tests/*.mjs",

@@ -5,11 +5,11 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from backend.config import ROOT
-from backend.courses import Courses, DomainError
-from backend.document_tools import page_text
-from backend.skills import SkillRegistry
-from backend.store import Store
+from backend.smartmicro.agent.skills.registry import SkillRegistry
+from backend.smartmicro.agent.tools.documents import page_text
+from backend.smartmicro.domain.course.service import Courses, DomainError
+from backend.smartmicro.infra.config import ROOT
+from backend.smartmicro.infra.store import Store
 
 
 class Skills(unittest.TestCase):
@@ -98,7 +98,7 @@ class Skills(unittest.TestCase):
     def test_reload_added_changed_removed_without_replacing_active_run(self):
         store = Store(self.root / "test.sqlite3")
         try:
-            with patch("backend.config.ROOT", self.root):
+            with patch("backend.smartmicro.infra.config.ROOT", self.root):
                 courses = Courses(store)
             initial = courses.begin_skill_run("old-run")
             old_text = courses.read_skill("slides", run_id="old-run")["text"]
@@ -128,7 +128,7 @@ class Skills(unittest.TestCase):
         self.assertEqual(public["skills"], [])
         self.assertTrue(public["loadError"])
         self.assertTrue(public["diagnostics"])
-        with patch("backend.skills.subprocess.run", side_effect=OSError("node unavailable")):
+        with patch("backend.smartmicro.agent.skills.registry.subprocess.run", side_effect=OSError("node unavailable")):
             unavailable = registry.reload()
         self.assertEqual(unavailable["skills"], [])
         self.assertIn("OSError", unavailable["loadError"])

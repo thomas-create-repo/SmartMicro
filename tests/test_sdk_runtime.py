@@ -11,15 +11,15 @@ from unittest.mock import patch
 
 from test_tool_contracts import classroom
 
-from backend.config import ROOT, settings
-from backend.courses import Courses
-from backend.inspection import Inspection
-from backend.models import digest
-from backend.narration import Narration
-from backend.providers import Providers
-from backend.runtime import Runtime
-from backend.store import Store
-from backend.tools import Tools
+from backend.smartmicro.agent.tools.registry import Tools
+from backend.smartmicro.domain.course.service import Courses
+from backend.smartmicro.domain.narration.service import Narration
+from backend.smartmicro.domain.session.runtime import Runtime
+from backend.smartmicro.domain.shared.model import digest
+from backend.smartmicro.infra.config import ROOT, settings
+from backend.smartmicro.infra.inspection import Inspection
+from backend.smartmicro.infra.providers import Providers
+from backend.smartmicro.infra.store import Store
 
 
 class SdkRuntime(unittest.IsolatedAsyncioTestCase):
@@ -39,7 +39,7 @@ class SdkRuntime(unittest.IsolatedAsyncioTestCase):
             p = patch.object(settings, name, value)
             p.start()
             self.patches.append(p)
-        p = patch("backend.config.ROOT", Path(self.temp.name))
+        p = patch("backend.smartmicro.infra.config.ROOT", Path(self.temp.name))
         p.start()
         self.patches.append(p)
         self.store = Store(Path(self.temp.name) / "test.sqlite3")
@@ -357,7 +357,7 @@ class SdkRuntime(unittest.IsolatedAsyncioTestCase):
                 },
             ),
         ]
-        from backend.runtime import Message
+        from backend.smartmicro.domain.session.runtime import Message
 
         env = {
             "NODE_OPTIONS": "--import=" + str(ROOT / "tests/sdk-preload.mjs"),
@@ -571,7 +571,7 @@ class SdkSkills(SdkRuntime):
     async def test_all_resources_aliases_and_denied_paths_via_sdk(self):
         snapshot = self.c.skills.snapshot(refresh=True)
         targets = [(name, path) for name, files in snapshot.payload["resources"].items() for path in files]
-        from backend.skills import LEGACY_ALIASES, LEGACY_PATHS
+        from backend.smartmicro.agent.skills.registry import LEGACY_ALIASES, LEGACY_PATHS
 
         targets += list(LEGACY_PATHS) + [(name, "SKILL.md") for name in LEGACY_ALIASES]
         denied = ["../secret.md", "/etc/passwd", "references/missing.md", "references/../SKILL.md"]

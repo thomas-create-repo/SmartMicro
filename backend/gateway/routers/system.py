@@ -7,9 +7,10 @@ import asyncio
 from fastapi import APIRouter
 from fastapi.responses import FileResponse, JSONResponse
 
-from ... import config
-from ...config import settings
-from ...smartmicro.domain.shared.errors import fail
+from backend.smartmicro.domain.shared.errors import fail
+from backend.smartmicro.infra.config import settings
+
+from ...smartmicro.infra import config
 from ..deps import ContainerDep
 
 router = APIRouter()

@@ -14,9 +14,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from backend import config
-from backend.models import Action, Stage, audio_signature, digest
-from backend.providers import Providers
-from backend.store import Store
+from backend.smartmicro.domain.course.models import Action, Stage, audio_signature
+from backend.smartmicro.domain.shared.model import digest
+from backend.smartmicro.infra.providers import Providers
+from backend.smartmicro.infra.store import Store
 
 PROJECT = config.ROOT
 FIXTURE = PROJECT / "data" / "classroom-acceptance-env"
