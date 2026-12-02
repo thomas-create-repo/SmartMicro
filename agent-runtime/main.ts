@@ -8,6 +8,7 @@ import {
 } from './skill-selection.ts';
 import { randomUUID } from 'node:crypto';
 import { PiEventAdapter, redact } from './events.ts';
+import { Transport } from './transport.ts';
 import { readFile, mkdir, realpath } from 'node:fs/promises';
 import { createInterface } from 'node:readline';
 import path from 'node:path';
@@ -38,61 +39,14 @@ let cancelled = false;
 let count = 0;
 let assistantError: string | undefined;
 const pending = new Map<string, { resolve: (result: any) => void; update?: (result: any) => void }>();
-let output = Promise.resolve();
-let seq = 0;
-let acked = 0;
-let outputBytes = 0;
-let transportError: unknown;
 let secrets: string[] = [];
-const ackWaiters = new Set<() => void>();
-const send = (type: string, body: any = {}) => {
-  const line = JSON.stringify({ protocolVersion: 2, ...active, type, ...redact(body, secrets) }) + '\n';
-  outputBytes += Buffer.byteLength(line);
-  if (outputBytes > 32_000_000) {
-    transportError = Error('事件队列超限');
-    cancelled = true;
-    void session?.abort();
-    return;
-  }
-  output = output
-    .then(
-      () =>
-        new Promise<void>((resolve, reject) =>
-          process.stdout.write(line, (error) => {
-            outputBytes -= Buffer.byteLength(line);
-            error ? reject(error) : resolve();
-          }),
-        ),
-    )
-    .catch((error) => {
-      transportError = error;
-      cancelled = true;
-      void session?.abort();
-    });
-};
-async function flush() {
-  await output;
-  if (transportError) throw transportError;
-}
-async function drainEvents() {
-  await flush();
-  if (acked >= seq) return;
-  await new Promise<void>((resolve, reject) => {
-    const timer = setTimeout(() => {
-      ackWaiters.delete(check);
-      reject(Error('事件持久化确认超时'));
-    }, 15000);
-    const check = () => {
-      if (acked >= seq) {
-        clearTimeout(timer);
-        ackWaiters.delete(check);
-        resolve();
-      }
-    };
-    ackWaiters.add(check);
-    check();
-  });
-}
+const transport = new Transport(() => {
+  cancelled = true;
+  void session?.abort();
+});
+const send = transport.send.bind(transport);
+const flush = transport.flush.bind(transport);
+const drainEvents = transport.drain.bind(transport);
 function inline(schema: any, defs: any): any {
   if (Array.isArray(schema)) return schema.map((v) => inline(v, defs));
   if (!schema || typeof schema !== 'object') return schema;
@@ -107,6 +61,7 @@ async function start(message: any) {
   if (active) throw new Error('已有活动运行');
   active = { sessionId: message.sessionId, runId: message.runId };
   secrets = [message.config.apiKey];
+  transport.configure(active, secrets);
   const timeout = setTimeout(() => {
     cancelled = true;
     void session?.abort();
@@ -394,7 +349,7 @@ async function start(message: any) {
       return { action: 'continue' };
     };
     const adapter = new PiEventAdapter(message.userMessageId || randomUUID(), (payload) =>
-      send('pi_event', { seq: ++seq, capturedAt: new Date().toISOString(), payload }),
+      send('pi_event', { seq: transport.nextSequence(), capturedAt: new Date().toISOString(), payload }),
     );
     session.subscribe((event) => {
       adapter.accept(event);
@@ -462,10 +417,8 @@ lines.on('line', (line) => {
     if (message.type === 'tool_result' || message.type === 'completion_result')
       (pending.get(message.requestId)?.resolve(message.result), pending.delete(message.requestId));
     else if (message.type === 'tool_progress') pending.get(message.requestId)?.update?.(message.result);
-    else if (message.type === 'event_ack') {
-      acked = Math.max(acked, message.seq);
-      for (const check of ackWaiters) check();
-    } else if (message.type === 'cancel_run') {
+    else if (message.type === 'event_ack') transport.ack(message.seq);
+    else if (message.type === 'cancel_run') {
       cancelled = true;
       void session?.abort();
     } else throw new Error('未知协议消息');
