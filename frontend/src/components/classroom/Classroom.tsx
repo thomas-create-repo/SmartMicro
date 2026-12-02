@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ClassroomSession, ClassroomEvent, PlaybackCursor, Stage } from '@/core/contracts';
+import type { ClassroomSession, PlaybackCursor, Stage } from '@/core/contracts';
 import { api } from '@/core/api';
+import { useClassroomEvents } from '@/core/classroom/useClassroomEvents';
 import { emptyCursor, type PlayerHandle, type Grade } from '@/components/classroom/Player';
 import { ClassroomView } from '@/components/classroom/ClassroomView';
 import { audioController } from '@/core/audio';
@@ -17,7 +18,6 @@ import type { ExitPrompt } from '@/components/classroom/ClassroomView';
 
 export function Classroom({ stage, onClose }: { stage: Stage; onClose: () => void }) {
   const [session, setSession] = useState<ClassroomSession>(),
-    [events, setEvents] = useState<ClassroomEvent[]>([]),
     [input, setInput] = useState(''),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
@@ -29,7 +29,6 @@ export function Classroom({ stage, onClose }: { stage: Stage; onClose: () => voi
   const current = useRef<ClassroomSession | undefined>(undefined),
     player = useRef<PlayerHandle>(null),
     controller = useRef(browserController()),
-    seen = useRef(new Set<number>()),
     executed = useRef(new Set<string>()),
     view = useRef<HTMLDivElement>(null),
     following = useRef(true),
@@ -98,45 +97,11 @@ export function Classroom({ stage, onClose }: { stage: Stage; onClose: () => voi
   }, [stage.id]);
   useEffect(() => {
     if (!session?.id) return;
-    let active = true;
-    const cid = session.id;
     executed.current.clear();
     loaded.current = false;
     resumeKey.current = '';
-    function append(batch: ClassroomEvent[]) {
-      const additions = batch.filter((e) => !seen.current.has(e.seq));
-      for (const e of additions) seen.current.add(e.seq);
-      if (active && additions.length) setEvents((old) => [...old, ...additions].sort((a, b) => a.seq - b.seq));
-    }
-    let source: EventSource | undefined;
-    async function connect() {
-      let after = 0;
-      while (active) {
-        const batch = await api<ClassroomEvent[]>(`/api/classrooms/${cid}/history?after=${after}&limit=500`);
-        append(batch);
-        if (batch.length) after = batch[batch.length - 1].seq;
-        if (batch.length < 500) break;
-      }
-      if (!active) return;
-      source = new EventSource(`/api/classrooms/${cid}/events?afterSeq=${after}`);
-      source.onmessage = (e) => {
-        if (!active) return;
-        const event = JSON.parse(e.data) as ClassroomEvent;
-        append([event]);
-        if (!['text_delta', 'message_start'].includes(event.kind)) void refresh().catch((err) => setError(String(err)));
-      };
-      source.onerror = () => {
-        if (active) setError('课堂连接暂时中断，正在重连；记录已保存');
-      };
-    }
-    void connect().catch((e) => setError(String(e)));
-    const timer = setInterval(() => void refresh().catch((e) => setError(String(e))), 1500);
-    return () => {
-      active = false;
-      source?.close();
-      clearInterval(timer);
-    };
   }, [session?.id]);
+  const events = useClassroomEvents(session?.id, refresh, setError);
   useEffect(() => {
     if (following.current) view.current?.scrollTo({ top: view.current.scrollHeight, behavior: 'smooth' });
   }, [events.length, events.at(-1)?.data]);
