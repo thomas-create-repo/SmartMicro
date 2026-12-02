@@ -5,12 +5,14 @@ from backend.smartmicro.domain.course.models import (
 )
 from backend.smartmicro.domain.shared.errors import DomainError, fail  # noqa: F401
 from backend.smartmicro.domain.shared.model import digest
+from backend.smartmicro.domain.shared.scope import Scope
 from backend.smartmicro.infra.store import Store, now
 
 
 class CourseLifecycleMixin:
-    def __init__(self, store: Store):
+    def __init__(self, store: Store, scope: Scope | None = None):
         self.store = store
+        self.request_scope = scope or store.scope
         self.locks: dict[str, threading.RLock] = {}
         from backend.smartmicro.agent.skills.registry import SkillRegistry
 

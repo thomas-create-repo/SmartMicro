@@ -11,6 +11,7 @@ from backend.smartmicro.domain.classroom.models import (
 from backend.smartmicro.domain.course.models import Teacher
 from backend.smartmicro.domain.shared.errors import fail
 from backend.smartmicro.domain.shared.model import digest, uid
+from backend.smartmicro.domain.shared.scope import Scope
 from backend.smartmicro.infra.config import settings
 from backend.smartmicro.infra.providers import validate_teacher, voice_catalog
 from backend.smartmicro.infra.store import now
@@ -28,8 +29,9 @@ def fingerprint(stage):
 
 
 class ClassroomLifecycleMixin:
-    def __init__(self, store, courses, providers, config=settings):
+    def __init__(self, store, courses, providers, config=settings, scope: Scope | None = None):
         self.store, self.courses, self.providers, self.config = store, courses, providers, config
+        self.request_scope = scope or store.scope
         self.runtime = None
         self.store.db.executescript("""
             CREATE TABLE IF NOT EXISTS learning_events (
@@ -41,7 +43,7 @@ class ClassroomLifecycleMixin:
 
     def get(self, cid, *, live=False):
         session = self.store.find("learning", cid)
-        if not session or session["ownerId"] != self.store.owner_id:
+        if not session or session["ownerId"] != self.request_scope.owner_id:
             fail("ACCESS_OWNER", "课堂不存在或不属于当前用户")
         if live:
             stage = self.courses.stage(session["stageId"])
@@ -65,7 +67,7 @@ class ClassroomLifecycleMixin:
             fail("REVISION_CONFLICT", "课程已更新，请刷新后开始学习")
         if not stage.scenes:
             fail("CLASSROOM_EMPTY", "尚无已保存页面")
-        request = self.store.owner_id + ":" + args.requestId
+        request = self.request_scope.owner_id + ":" + args.requestId
         with self.store.transaction():
             prior = self.store.find("learning_create", request)
             if prior:
@@ -77,7 +79,7 @@ class ClassroomLifecycleMixin:
                 (
                     s
                     for s in self.store.list("learning")
-                    if s["ownerId"] == self.store.owner_id and s["stageId"] == stage.id
+                    if s["ownerId"] == self.request_scope.owner_id and s["stageId"] == stage.id
                 ),
                 None,
             )
@@ -115,7 +117,7 @@ class ClassroomLifecycleMixin:
                 session = ClassroomSession(
                     id=uid("classroom"),
                     stageId=stage.id,
-                    ownerId=self.store.owner_id,
+                    ownerId=self.request_scope.owner_id,
                     revision=stage.revision,
                     fingerprint=fingerprint(stage),
                     stage=stage,
@@ -142,7 +144,7 @@ class ClassroomLifecycleMixin:
         media = self.store.get("media", media_id)
         if (
             media.get("stageId") != session["stageId"]
-            or media.get("ownerId", self.store.owner_id) != session["ownerId"]
+            or media.get("ownerId", self.request_scope.owner_id) != session["ownerId"]
         ):
             fail("ACCESS_OWNER", "课堂媒体归属不一致")
         self.store.put(

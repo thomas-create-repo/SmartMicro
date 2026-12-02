@@ -9,6 +9,7 @@ from typing import Any
 
 from backend.smartmicro.domain.session.timeline import project
 from backend.smartmicro.domain.shared.model import uid
+from backend.smartmicro.domain.shared.scope import Scope
 
 
 def now() -> str:
@@ -16,9 +17,8 @@ def now() -> str:
 
 
 class StoreConnectionMixin:
-    owner_id = "local"
-
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, scope: Scope | None = None):
+        self.scope = scope or Scope.local()
         path.parent.mkdir(parents=True, exist_ok=True)
         self.transaction_lock = threading.RLock()
         self.db = sqlite3.connect(path, isolation_level=None, check_same_thread=False)
@@ -76,6 +76,14 @@ class StoreConnectionMixin:
 
         self.migrate_multi_course()
         self.migrate_run_targets()
+
+    @property
+    def owner_id(self) -> str:
+        return self.scope.owner_id
+
+    @property
+    def tenant_id(self) -> str:
+        return self.scope.tenant_id
 
     def remove_media(self, media_id: str, directory: Path):
         """Maintenance deletion refuses pinned classroom and current course media.

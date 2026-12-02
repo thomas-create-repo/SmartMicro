@@ -10,12 +10,14 @@ import json
 
 from backend.smartmicro.agent.tools.summary import parameter_details, safe
 from backend.smartmicro.domain.shared.errors import fail
+from backend.smartmicro.domain.shared.scope import Scope
 
 
 class SessionService:
-    def __init__(self, store, courses):
+    def __init__(self, store, courses, scope: Scope | None = None):
         self.store = store
         self.courses = courses
+        self.request_scope = scope or store.scope
 
     def require(self, sid: str) -> dict:
         return self.store.require_session(sid)

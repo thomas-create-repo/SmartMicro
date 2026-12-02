@@ -19,6 +19,7 @@ from backend.smartmicro.domain.classroom.tools import available_tool_names, capa
 from backend.smartmicro.domain.course.models import Plan, PlanPage, Scene, Stage, Teacher
 from backend.smartmicro.domain.course.service import Courses, DomainError
 from backend.smartmicro.domain.shared.model import digest
+from backend.smartmicro.domain.shared.scope import Scope
 from backend.smartmicro.infra.config import Settings, settings
 from backend.smartmicro.infra.store import Store
 
@@ -392,10 +393,10 @@ class ClassroomTests(unittest.IsolatedAsyncioTestCase):
         await self.runtime.initialize()
         self.assertEqual(self.store.get("learning_op", op["id"])["state"], "unknown")
         self.assertEqual(self.rooms.get(self.cid)["state"], "interrupted")
-        self.store.owner_id = "other"
+        self.rooms.request_scope = Scope("other")
         with self.assertRaises(DomainError):
             self.rooms.get(self.cid)
-        self.store.owner_id = "local"
+        self.rooms.request_scope = Scope.local()
 
     async def test_discussion_consumption_and_cancelled_receipt(self):
         cursor = PlaybackCursor(

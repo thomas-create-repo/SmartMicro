@@ -57,7 +57,7 @@ class DialogueRecords:
 
     def dialogue(self, did):
         record = self.store.find("learning_dialogue", did)
-        if not record or record["ownerId"] != self.store.owner_id:
+        if not record or record["ownerId"] != self.request_scope.owner_id:
             fail("ACCESS_OWNER", "互动会话不存在或不属于当前用户")
         room = self.get(record["sourceClassroomId"])
         self.courses.stage(record["stageId"])
@@ -68,7 +68,7 @@ class DialogueRecords:
     def list_dialogues(self, stage_id, cursor=None, limit=50):
         self.courses.stage(stage_id)
         limit = max(1, min(limit, 100))
-        params = [self.store.owner_id, stage_id]
+        params = [self.request_scope.owner_id, stage_id]
         where = "kind='learning_dialogue' AND json_extract(body,'$.ownerId')=? AND json_extract(body,'$.stageId')=?"
         if cursor:
             record = self.dialogue(cursor)

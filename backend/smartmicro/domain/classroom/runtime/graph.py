@@ -85,7 +85,7 @@ class ClassroomGraphMixin:
             if op["state"] == "running":
                 self.rooms.finish_op(op, "unknown", {"error": "服务重启，操作结果待核实"})
         for session in self.store.list("learning"):
-            if session["ownerId"] != self.store.owner_id:
+            if session["ownerId"] != self.rooms.request_scope.owner_id:
                 continue
             if session["state"] not in ("paused", "version_conflict", "waiting_lesson", "waiting_user"):
                 self.rooms.update(

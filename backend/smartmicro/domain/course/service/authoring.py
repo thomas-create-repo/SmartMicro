@@ -106,7 +106,7 @@ class CourseAuthoringMixin:
                 updatedAt=now(),
             )
             self.store.put("stage", stage.id, stage.model_dump())
-            self.store.put("course_owner", stage.id, {"ownerId": self.store.owner_id, "version": 2})
+            self.store.put("course_owner", stage.id, {"ownerId": self.request_scope.owner_id, "version": 2})
             self.store.put(
                 "course_approval",
                 stage.id,
