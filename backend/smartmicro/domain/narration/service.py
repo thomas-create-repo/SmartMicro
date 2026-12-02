@@ -2,36 +2,16 @@
 
 import asyncio
 
-from pydantic import Field
-
 from backend.smartmicro.domain.course.models import Teacher, audio_signature
 from backend.smartmicro.domain.shared.errors import fail
-from backend.smartmicro.domain.shared.model import Model, digest, uid
+from backend.smartmicro.domain.shared.model import digest, uid
 from backend.smartmicro.infra.config import settings
 from backend.smartmicro.infra.providers import validate_teacher
 from backend.smartmicro.infra.store import now
 
+from .models import NarrationRequest, SpeechEdit, TeacherVoiceEdit
 
-class SpeechEdit(Model):
-    sessionId: str
-    expectedRevision: int = Field(ge=1)
-    requestId: str = Field(min_length=1, max_length=200)
-    text: str = Field(min_length=1, max_length=600)
-
-
-class NarrationRequest(Model):
-    sessionId: str
-    expectedRevision: int = Field(ge=1)
-    requestId: str = Field(min_length=1, max_length=200)
-    actionIds: list[str] | None = None
-    force: bool = False
-
-
-class TeacherVoiceEdit(Model):
-    sessionId: str
-    expectedRevision: int = Field(ge=1)
-    requestId: str = Field(min_length=1, max_length=200)
-    voice: str
+__all__ = ["Narration", "NarrationRequest", "SpeechEdit", "TeacherVoiceEdit"]
 
 
 class Narration:
