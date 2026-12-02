@@ -84,7 +84,7 @@ class ClassroomCommandsMixin:
         try:
             result = await self.runtime.command(cid, args)
         except BaseException:
-            self.store.db.execute("DELETE FROM records WHERE kind='learning_request' AND id=?", (key,))
+            self.store.delete("learning_request", key)
             raise
         self.store.put("learning_request", key, {"hash": digest(args.model_dump()), "state": "completed"})
         return result

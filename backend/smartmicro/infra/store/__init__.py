@@ -1,4 +1,6 @@
 from .connection import StoreConnectionMixin, now
+from .dialogue_repo import DialogueRepository
+from .event_repo import EventRepository
 from .events import StoreEventsMixin
 from .learning_event_repo import LearningEventRepository
 from .migrations import StoreMigrationsMixin
@@ -13,6 +15,8 @@ class Store(StoreConnectionMixin, StoreMigrationsMixin, StoreEventsMixin):
         # which may project events through the timeline repository.
         self.timeline_repo = TimelineRepository(self)
         self.learning_repo = LearningEventRepository(self)
+        self.event_repo = EventRepository(self)
+        self.dialogue_repo = DialogueRepository(self)
         super().__init__(path, scope)
 
 

@@ -1,7 +1,5 @@
 """Course history and topic identity, independent of playback and paid operations."""
 
-import json
-
 from backend.smartmicro.domain.classroom.models import ClassroomDialogue
 from backend.smartmicro.domain.shared.errors import fail
 from backend.smartmicro.domain.shared.model import uid
@@ -57,19 +55,16 @@ class DialogueRecords:
     def list_dialogues(self, stage_id, cursor=None, limit=50):
         self.courses.stage(stage_id)
         limit = max(1, min(limit, 100))
-        params = [self.request_scope.owner_id, stage_id]
-        where = "kind='learning_dialogue' AND json_extract(body,'$.ownerId')=? AND json_extract(body,'$.stageId')=?"
+        cursor_key = None
         if cursor:
             record = self.dialogue(cursor)
             if record["stageId"] != stage_id:
                 fail("ACCESS_OWNER", "会话分页游标不属于该课程")
-            where += " AND (json_extract(body,'$.createdAt'),id)>(?,?)"
-            params.extend([record["createdAt"], cursor])
-        rows = self.store.db.execute(
-            "SELECT body FROM records WHERE " + where + " ORDER BY json_extract(body,'$.createdAt'),id LIMIT ?",
-            (*params, limit + 1),
-        ).fetchall()
-        items = [{k: v for k, v in json.loads(r["body"]).items() if k != "summary"} for r in rows[:limit]]
+            cursor_key = (record["createdAt"], cursor)
+        rows = self.store.dialogue_repo.list_for_stage(
+            self.request_scope.owner_id, stage_id, cursor=cursor_key, limit=limit + 1
+        )
+        items = [{k: v for k, v in row.items() if k != "summary"} for row in rows[:limit]]
         return {"items": items, "nextCursor": items[-1]["id"] if len(rows) > limit else None}
 
     def dialogue_events(self, did, after=0, limit=200):

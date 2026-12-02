@@ -142,7 +142,7 @@ class ClassroomCommandsMixin:
                     lastObservation=None if args.kind == "navigate" else session.get("lastObservation"),
                 )
                 if args.kind == "stop":
-                    self.store.db.execute("DELETE FROM records WHERE kind='learning_control' AND id=?", (cid,))
+                    self.store.delete("learning_control", cid)
             elif args.kind == "start":
                 if session["returnCursor"] or session.get("pending"):
                     fail("CLASSROOM_WAITING", "请先恢复互动或继续讲课")

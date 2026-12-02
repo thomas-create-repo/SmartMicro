@@ -93,7 +93,7 @@ class ClassroomGraphMixin:
                 )
                 self.rooms.set_dialogue_status(session["id"], "interrupted", "service_restart")
                 self.rooms.emit(session["id"], "interrupted", {"message": "服务重启，已保存课堂保留"})
-        self.store.db.execute("DELETE FROM records WHERE kind='learning_control'")
+        self.store.delete_where("learning_control")
 
     def graph_config(self, cid):
         return {"configurable": {"thread_id": cid}, "recursion_limit": 250}

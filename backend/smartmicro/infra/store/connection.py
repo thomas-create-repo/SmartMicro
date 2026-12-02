@@ -180,6 +180,19 @@ class StoreConnectionMixin:
             for row in self.db.execute("SELECT body FROM records WHERE kind=? ORDER BY updated DESC", (kind,))
         ]
 
+    def delete(self, kind: str, id: str) -> None:
+        self.db.execute("DELETE FROM records WHERE kind=? AND id=?", (kind, id))
+
+    def delete_where(self, kind: str, **matches: Any) -> None:
+        sql = "DELETE FROM records WHERE kind=?"
+        params: list[Any] = [kind]
+        for field, value in matches.items():
+            if value is None:
+                continue
+            sql += f" AND json_extract(body,'$.{field}')=?"
+            params.append(value)
+        self.db.execute(sql, params)
+
     def session(self, stage_id: str | None = None) -> dict:
         if stage_id and not self.owned("stage", stage_id):
             from backend.smartmicro.domain.shared.errors import fail

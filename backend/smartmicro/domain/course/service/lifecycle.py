@@ -80,12 +80,7 @@ class CourseLifecycleMixin:
 
     def release_courses(self, operation_id, session_id=None):
         with self.store.transaction():
-            sql = "DELETE FROM records WHERE kind='course_operation' AND json_extract(body,'$.operationId')=?"
-            params = [operation_id]
-            if session_id:
-                sql += " AND json_extract(body,'$.sessionId')=?"
-                params.append(session_id)
-            self.store.db.execute(sql, params)
+            self.store.delete_where("course_operation", operationId=operation_id, sessionId=session_id)
 
     def user_authorize(self, session_id, stage_id, operation_id=None):
         session = self.store.require_session(session_id)

@@ -57,11 +57,7 @@ class OperationRecord:
                 "sdkEvents": {},
             }
             # SDK start is often persisted before its Python RPC request arrives.
-            rows = self.store.db.execute(
-                "SELECT kind,seq FROM events WHERE session=? AND json_extract(body,'$.runId')=? AND json_extract(body,'$.toolCallId')=? AND json_extract(body,'$._source')='pi' ORDER BY seq",
-                (sid, run_id, request_id),
-            )
-            record["sdkEvents"] = {kind: seq for kind, seq in rows}
+            record["sdkEvents"] = self.store.event_repo.sdk_events(sid, run_id, request_id)
             # Old receipts have no parameter hash. Do not invent evidence from a new request.
             cached = self.store.cached_call(run_id, request_id)
             if cached:

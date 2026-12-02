@@ -6,8 +6,6 @@ directly. That keeps SQL and record kinds inside the domain/infra layer.
 
 from __future__ import annotations
 
-import json
-
 from backend.smartmicro.agent.tools.summary import parameter_details, safe
 from backend.smartmicro.domain.shared.errors import fail
 from backend.smartmicro.domain.shared.scope import Scope
@@ -79,10 +77,7 @@ class SessionService:
             title = session.get("title") or (first["text"][:50] if first else "新对话")
             if q.casefold() not in title.casefold():
                 continue
-            row = store.db.execute(
-                "SELECT COALESCE(MAX(created),?) FROM events WHERE session=?",
-                (session["createdAt"], session["id"]),
-            ).fetchone()
+            updated_at = store.event_repo.max_created(session["id"], session["createdAt"])
             summaries.append(
                 {
                     "id": session["id"],
@@ -91,7 +86,7 @@ class SessionService:
                     "linkedStageIds": session.get("linkedStageIds", []),
                     "title": title,
                     "state": session["state"],
-                    "updatedAt": row[0],
+                    "updatedAt": updated_at,
                 }
             )
         return sorted(summaries, key=lambda s: s["updatedAt"], reverse=True)
@@ -129,15 +124,9 @@ class SessionService:
     def get(self, sid: str) -> dict:
         store = self.store
         session = store.get("session", sid)
-        events = [
-            {"seq": r[0], "kind": r[1], "data": json.loads(r[2]), "createdAt": r[3]}
-            for r in store.db.execute(
-                "SELECT seq,kind,body,created FROM (SELECT * FROM events WHERE session=? ORDER BY seq DESC LIMIT 100) ORDER BY seq",
-                (sid,),
-            )
-        ]
+        events = store.event_repo.batch(sid)
         chat = sorted([m for m in store.list("chat") if m["sessionId"] == sid], key=lambda m: m["createdAt"])
-        snapshot = store.db.execute("SELECT COALESCE(MAX(seq),0) FROM events WHERE session=?", (sid,)).fetchone()[0]
+        snapshot = store.event_repo.max_seq(sid)
         return {**session, "events": events, "chat": chat, "snapshotSeq": snapshot}
 
     def events(self, sid: str, after: int = 0, limit: int = 500) -> list[dict]:
