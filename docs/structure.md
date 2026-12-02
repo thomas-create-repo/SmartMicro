@@ -3,24 +3,51 @@
 ## 目录结构
 
 ```text
-ClassroomAgent/
-├── backend/          Python API、课程工具、课堂图与持久化
-├── agent-runtime/    Pi SDK 桥接、事件、Skill 发现与加载校验
-├── frontend/         React 工作台、播放器、实验桥与课堂对话
-├── contracts/        共享 JSON Schema 与 TypeScript 类型
-├── generators/       按页面类型加载的生成提示词
-├── skills/           内置 SKILL.md 与按需参考资源
-├── scripts/          维护及独立验收脚本
-├── tests/            Python 合同测试与 Node 检查
-├── docs/             架构、迁移说明及历史验收摘要
-├── .env.example      无密钥的配置样例
-├── pyproject.toml    Python 项目定义
-├── uv.lock           Python 依赖锁
-├── package.json      Node 依赖与运行命令
-└── package-lock.json Node 依赖锁
+SmartMicro/
+├── backend/
+│   ├── gateway/              # 网关层：FastAPI、routers、middleware、HTTP schemas
+│   │   ├── main.py           # create_app()
+│   │   ├── container.py      # AppContainer：显式构造服务
+│   │   ├── deps.py
+│   │   ├── middleware/
+│   │   ├── routers/
+│   │   └── schemas/
+│   ├── smartmicro/           # Agent/领域层：不得 import gateway 或 fastapi
+│   │   ├── domain/           # course / classroom / session / narration / shared
+│   │   ├── agent/            # pi / skills / tools / contracts
+│   │   └── infra/            # store / providers / inspection / config
+│   ├── app.py                # 兼容层：供旧测试和验收脚本导入
+│   └── __main__.py
+├── agent-runtime/            # Pi SDK 桥接（Node/TypeScript）
+├── frontend/
+│   └── src/
+│       ├── app/              # App、入口、Preview 页面
+│       ├── components/       # ui / workspace / classroom
+│       ├── core/             # api、audio、bridge、contracts、workbench hooks
+│       ├── styles/
+│       └── typings/
+├── contracts/                # 共享 JSON Schema 与生成的 TypeScript 类型
+├── generators/               # 按页面类型加载的生成提示词
+├── skills/                   # 内置 SKILL.md 与按需参考资源
+├── scripts/                  # 维护及独立验收脚本
+├── tests/                    # Python 合同测试、架构边界测试与 Node 检查
+├── docs/                     # 架构、迁移说明及验收摘要
+├── pyproject.toml
+├── ruff.toml
+├── prettier.config.mjs
+└── package.json
 ```
 
-运行时自动建立 `data/`，保存 SQLite、媒体、日志、Pi Session 和课堂 Checkpoint。运行数据、`.env`、依赖目录与构建产物不进入仓库。迁移已有课程时需要另行备份和恢复 `data/`。
+运行时自动建立 `data/`，保存 SQLite、媒体、日志、Pi Session 和课堂 Checkpoint。运行数据、`.env`、依赖目录与构建产物不进入仓库。
+
+## 分层规则
+
+- `gateway` 可以 import `smartmicro`。
+- `smartmicro` 不能 import `gateway`、`fastapi` 或 `starlette`。
+- 该规则由 `tests/test_architecture_boundary.py` 用 AST 扫描，违反时测试失败。
+- HTTP 请求/响应模型放 `gateway/schemas/`；领域模型放 `smartmicro/domain/`。
+- 文件长度由 `scripts/check_size.py` 检查：Python 硬上限 400 行，TS/TSX 硬上限 350 行，测试与生成文件白名单。
+- 多租户尚未实现；后续通过 `Scope(owner_id, tenant_id)` 传入 service/repository，不恢复全局当前用户。
 
 ## 当前范围
 

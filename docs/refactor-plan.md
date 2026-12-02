@@ -3,6 +3,16 @@
 > 目标：解决当前结构问题，为未来多租户留缝，不重写行为。
 > 基线：Python `130 tests OK`，Node `13 tests pass`（2026-12-01）。
 
+## 执行进度
+
+- [x] Phase 0 卫生与护栏：格式化、ruff/prettier、边界测试、文件长度检查、备份。
+- [x] Phase 1 网关拆包：`gateway/main.py`、`container.py`、routers、middleware、schemas。
+- [x] Phase 2 领域搬包：`smartmicro/domain`、`agent`、`infra`；Python 源文件已全部低于硬上限。
+- [x] Phase 4 前端拆目录：`app`、`components`、`core`、`styles`、`typings`，统一 `@/` 别名。
+- [ ] Phase 3 Repository 与租户缝：路由层仍有少量直接 store 访问。
+- [ ] Phase 5 契约与 CI 质量门：契约生成已验证，CI 尚未接入。
+- [ ] 前端大组件与 CSS 继续拆分：`Classroom`、`Player`、`App`、`CoursePane` 与三个 CSS 文件仍在预算之上。
+
 ## 一、四条规则怎么落地
 
 | 规则 | 落地方式 |
