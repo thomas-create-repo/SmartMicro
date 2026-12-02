@@ -1,15 +1,17 @@
+from .actors import ClassroomActorsMixin
 from .commands import ClassroomCommandsMixin
 from .common import RoundState, event_identity, sentences
+from .effects import ClassroomEffectsMixin
 from .execution import ClassroomExecutionMixin
 from .graph import ClassroomGraphMixin
-from .nodes import ClassroomNodesMixin
 from .state import ClassroomStateMixin
 
 
 class ClassroomRuntime(
     ClassroomGraphMixin,
     ClassroomStateMixin,
-    ClassroomNodesMixin,
+    ClassroomActorsMixin,
+    ClassroomEffectsMixin,
     ClassroomExecutionMixin,
     ClassroomCommandsMixin,
 ):
