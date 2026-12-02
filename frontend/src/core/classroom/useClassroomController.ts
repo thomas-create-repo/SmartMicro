@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import type { ClassroomSession, PlaybackCursor, Stage } from '@/core/contracts';
 import { api } from '@/core/api';
 import { audioController } from '@/core/audio';
-import type { ExitPrompt } from '@/core/classroom/classroomTypes';
 import { emptyCursor, type Grade, type PlayerHandle } from '@/core/classroom/playerTypes';
 import { browserController } from '@/core/classroom/browserController';
 import { useClassroomEvents } from '@/core/classroom/useClassroomEvents';
+import { useExitPrompt } from '@/core/classroom/useExitPrompt';
 
 export function useClassroomController(stage: Stage, onClose: () => void) {
   const [session, setSession] = useState<ClassroomSession>(),
@@ -15,8 +15,6 @@ export function useClassroomController(stage: Stage, onClose: () => void) {
     [tab, setTab] = useState<'course' | 'chat'>('course'),
     [grade, setGrade] = useState<Grade>();
   const [playerEpoch, setPlayerEpoch] = useState(0);
-  const [exitPrompt, setExitPrompt] = useState<ExitPrompt>();
-  const promptRef = useRef<ExitPrompt | undefined>(undefined);
   const current = useRef<ClassroomSession | undefined>(undefined),
     player = useRef<PlayerHandle>(null),
     controller = useRef(browserController()),
@@ -47,6 +45,7 @@ export function useClassroomController(stage: Stage, onClose: () => void) {
     current.current = value;
     setSession(value);
   }
+  const { exitPrompt, exitPermission, cancelPrompt } = useExitPrompt(current, adopt);
   async function refresh() {
     if (!current.current) return;
     adopt(await api<ClassroomSession>(`/api/classrooms/${current.current.id}`));
@@ -74,7 +73,7 @@ export function useClassroomController(stage: Stage, onClose: () => void) {
     void open();
     return () => {
       alive.current = false;
-      promptRef.current?.resolve(false);
+      cancelPrompt();
       interruptLocal();
       const s = current.current;
       if (s && controlReady.current) {
@@ -227,27 +226,6 @@ export function useClassroomController(stage: Stage, onClose: () => void) {
       });
     } catch (e) {
       setError(String(e));
-    }
-  }
-  async function exitPermission(label: string): Promise<Record<string, unknown> | null> {
-    for (;;) {
-      const s = current.current;
-      if (!s) return null;
-      if (!s.activeDialogueId && s.state !== 'discussion_prompt') return {};
-      if (promptRef.current) return null;
-      const accepted = await new Promise<boolean>((resolve) => {
-        const prompt = { label, dialogueId: s.activeDialogueId, generation: s.generation, resolve };
-        promptRef.current = prompt;
-        setExitPrompt(prompt);
-      });
-      promptRef.current = undefined;
-      setExitPrompt(undefined);
-      if (!accepted) return null;
-      const latest = await api<ClassroomSession>(`/api/classrooms/${s.id}`);
-      adopt(latest);
-      if (latest.activeDialogueId === s.activeDialogueId && latest.generation === s.generation)
-        return { confirmEnd: true, expectedDialogueId: s.activeDialogueId, expectedGeneration: s.generation };
-      // A changed conversation needs its own confirmation; an ended one does not.
     }
   }
   async function start(replay = false) {
