@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, patch
 
 from test_tool_contracts import classroom
 
-from backend.smartmicro.agent.tools.args import TOOLS
+from backend.smartmicro.agent.tools.catalog import TOOLS
 from backend.smartmicro.agent.tools.registry import Tools
 from backend.smartmicro.domain.course.models import program_fingerprint, visual_fingerprint
 from backend.smartmicro.domain.course.service import Courses, DomainError

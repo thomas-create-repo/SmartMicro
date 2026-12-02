@@ -12,7 +12,7 @@ import httpx
 from test_course_tasks import own
 from test_tool_contracts import classroom
 
-from backend.smartmicro.agent.tools.args import TOOLS
+from backend.smartmicro.agent.tools.catalog import TOOLS
 from backend.smartmicro.domain.course.service import DomainError
 
 

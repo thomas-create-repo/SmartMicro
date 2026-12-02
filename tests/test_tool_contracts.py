@@ -9,7 +9,8 @@ from unittest.mock import AsyncMock, patch
 from pydantic import ValidationError
 
 from backend.smartmicro.agent.contracts.export import tool_parameters
-from backend.smartmicro.agent.tools.args import TOOLS, Check, Grep, Read
+from backend.smartmicro.agent.tools.args import Check, Grep, Read
+from backend.smartmicro.agent.tools.catalog import TOOLS
 from backend.smartmicro.agent.tools.documents import grep, read
 from backend.smartmicro.agent.tools.registry import Tools
 from backend.smartmicro.agent.tools.result import success

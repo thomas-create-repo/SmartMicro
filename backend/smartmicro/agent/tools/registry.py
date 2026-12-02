@@ -1,4 +1,4 @@
-from backend.smartmicro.agent.tools.args import TOOLS
+from backend.smartmicro.agent.tools.catalog import TOOLS
 from backend.smartmicro.agent.tools.documents import cursor, cursor_index, grep, page_text, read
 from backend.smartmicro.agent.tools.result import stage_summary, success
 from backend.smartmicro.domain.course.models import Action, Scene, Stage, Teacher

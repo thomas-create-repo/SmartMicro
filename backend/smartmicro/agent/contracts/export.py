@@ -1,6 +1,6 @@
 import json
 
-from backend.smartmicro.agent.tools.args import TOOLS
+from backend.smartmicro.agent.tools.catalog import TOOLS
 from backend.smartmicro.agent.tools.result import ToolDetails, ToolResult
 from backend.smartmicro.domain.classroom.models import (
     ClassroomAck,
