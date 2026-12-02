@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+          enable-cache: true
+
+      - name: Prepare runtime data directory
+        run: mkdir -p data
+
+      - name: Install Node dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Install Python dependencies
+        run: uv sync --locked
+
+      - name: Verify generated contracts are current
+        run: |
+          npm run contracts
+          git diff --exit-code -- contracts
+
+      - name: Python lint
+        run: uv run ruff check backend tests scripts
+
+      - name: Python format
+        run: uv run ruff format --check backend tests scripts
+
+      - name: File size budget
+        run: uv run python scripts/check_size.py --check
+
+      - name: Python and architecture tests
+        run: uv run python -m unittest discover -s tests
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Prepare runtime data directory
+        run: mkdir -p data
+
+      - name: Install Node dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Prettier check
+        run: npm run format:check
+
+      - name: TypeScript and Vite build
+        run: npm run build
+
+      - name: Node tests
+        run: node --test tests/*.mjs
