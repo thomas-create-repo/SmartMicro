@@ -9,7 +9,7 @@
 - [x] Phase 1 网关拆包：`gateway/main.py`、`container.py`、routers、middleware、schemas。
 - [x] Phase 2 领域搬包：`smartmicro/domain`、`agent`、`infra`；Python 源文件已全部低于硬上限。
 - [x] Phase 4 前端拆目录：`app`、`components`、`core`、`styles`、`typings`，统一 `@/` 别名。
-- [ ] Phase 3 Repository 与租户缝：网关已不直接访问 store，`Scope` 已贯穿 container/store/service；Repository 拆分尚未落地。
+- [~] Phase 3 Repository 与租户缝：`Scope` 已贯穿 container/store/service；Timeline/Event/LearningEvent/Dialogue repository 已落地，SQL 已限制在 `infra/store`；通用 records 仍由 Store 提供。
 - [x] Phase 5 契约与 CI 质量门：契约生成校验与 GitHub Actions 已接入。
 - [x] 前端大组件与 CSS 已全部低于预算；`Classroom`/`Player` 控制器已抽成 `core/classroom/` hooks，视图组件只负责渲染。
 

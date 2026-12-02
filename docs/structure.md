@@ -46,6 +46,7 @@ SmartMicro/
 - 该规则由 `tests/test_architecture_boundary.py` 用 AST 扫描，违反时测试失败。
 - HTTP 请求/响应模型放 `gateway/schemas/`；领域模型放 `smartmicro/domain/`。
 - 文件长度由 `scripts/check_size.py` 检查：Python 400、TS 500、TSX 550、CSS 600，测试与生成文件白名单。
+- 原生 SQL 只允许出现在 `smartmicro/infra/store/`；`tests/test_architecture_boundary.py` 会扫描 domain 和 gateway。
 - `smartmicro/domain/shared/scope.py` 定义 `Scope(owner_id, tenant_id)`；`AppContainer` 接收 Scope，默认 `Scope.local()`，并传给 `Courses`、`SessionService`、`MediaService`、`Classrooms` 和 `Store`。
 - 多租户尚未实现；后续只需把 tenant 过滤落到 repository，不恢复全局当前用户。
 
