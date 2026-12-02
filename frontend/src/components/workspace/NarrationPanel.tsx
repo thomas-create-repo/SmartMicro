@@ -1,14 +1,9 @@
 import type { Action, Scene, Stage } from '@/core/contracts';
 import { statusNames } from '@/core/types';
 import { audioController } from '@/core/audio';
-export type Draft = { text: string; baseText: string; expectedRevision: number; requestId: string; error?: string };
-export type NarrationJob = {
-  id: string;
-  stageId: string;
-  sceneId: string;
-  status: string;
-  segments: { actionId: string; status: string; error?: { message: string } }[];
-};
+import type { Draft, NarrationJob } from '@/core/workbench/narration';
+
+export type { Draft, NarrationJob } from '@/core/workbench/narration';
 const actionNames: Record<string, string> = {
   spotlight: '聚光高亮',
   laser: '激光指示',

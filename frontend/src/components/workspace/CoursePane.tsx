@@ -2,12 +2,13 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 're
 import { createPortal } from 'react-dom';
 import type { Action, Scene, Stage } from '@/core/contracts';
 import type { Session } from '@/core/types';
-import { api, ApiError } from '@/core/api';
+import { api } from '@/core/api';
 import { Player } from '@/components/classroom/Player';
 import type { PlayerHandle } from '@/core/classroom/playerTypes';
 import { Slide } from '@/components/classroom/SceneView';
 import { audioController } from '@/core/audio';
-import { NarrationPanel, type Draft, type NarrationJob } from '@/components/workspace/NarrationPanel';
+import { NarrationPanel } from '@/components/workspace/NarrationPanel';
+import { useNarration, type Draft } from '@/core/workbench/narration';
 import { TeacherVoice } from '@/components/workspace/TeacherVoice';
 import { Classroom } from '@/components/classroom/Classroom';
 import { CourseThumbnail } from '@/components/workspace/CourseThumbnail';
@@ -34,8 +35,7 @@ export const CoursePane = forwardRef<
       }
     }),
     [pending, setPending] = useState<(() => void) | null>(null),
-    [busy, setBusy] = useState(false),
-    [job, setJob] = useState<NarrationJob>();
+    [busy, setBusy] = useState(false);
   const [learning, setLearning] = useState(false);
   const draftsRef = useRef(allDrafts);
   draftsRef.current = allDrafts;
@@ -46,6 +46,16 @@ export const CoursePane = forwardRef<
       .filter(([k]) => prefix && k.startsWith(prefix))
       .map(([k, v]) => [k.slice(prefix.length), v]),
   );
+  const { job, setVoice, tts } = useNarration({
+    stage,
+    session,
+    scene,
+    hasDrafts: Object.keys(activeDrafts).length > 0,
+    setBusy,
+    onSaved,
+    onRefresh,
+    onError,
+  });
   const blocked =
     session?.state === 'running' || !!session?.pendingQuestion || !!session?.operation || job?.status === 'running';
   function updateDrafts(next: Record<string, Draft>) {
@@ -155,103 +165,6 @@ export const CoursePane = forwardRef<
         error: undefined,
       },
     });
-  }
-  const polling = useRef(0);
-  function jobKey() {
-    return `narrationJob:${stage?.id}:${scene?.id}`;
-  }
-  const storedJob = stage && scene ? localStorage.getItem(jobKey()) : null;
-  useEffect(() => {
-    const token = ++polling.current;
-    setJob(undefined);
-    if (!stage || !scene) return;
-    const id = (session?.operation?.kind === 'narration' ? session.operation.id : null) || storedJob;
-    if (!id) return;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    async function poll() {
-      try {
-        const value = await api<NarrationJob>(`/api/narration-jobs/${id}`);
-        if (token !== polling.current) return;
-        if (value.stageId === stage?.id && value.sceneId === scene?.id) setJob(value);
-        if (value.status === 'running') timer = setTimeout(() => void poll(), 1000);
-        else await onRefresh();
-      } catch (e) {
-        if (token === polling.current) {
-          onError(String(e));
-          timer = setTimeout(() => void poll(), 3000);
-        }
-      }
-    }
-    void poll();
-    return () => {
-      polling.current++;
-      clearTimeout(timer);
-    };
-  }, [stage?.id, scene?.id, session?.operation?.id, storedJob]);
-  async function setVoice(voice: string) {
-    if (!stage || !session) return;
-    setBusy(true);
-    audioController.stop();
-    const key = 'teacherVoiceRequest:' + stage.id;
-    let request = { sessionId: session.id, expectedRevision: stage.revision, requestId: crypto.randomUUID(), voice };
-    try {
-      const prior = JSON.parse(localStorage.getItem(key) || 'null');
-      if (prior && prior.sessionId === request.sessionId && prior.voice === voice) request = prior;
-    } catch {}
-    localStorage.setItem(key, JSON.stringify(request));
-    try {
-      const saved = await api<Stage>(`/api/courses/${stage.id}/teacher-voice`, {
-        method: 'PATCH',
-        body: JSON.stringify(request),
-      });
-      localStorage.removeItem(key);
-      onSaved(saved);
-    } catch (e) {
-      if (e instanceof ApiError && e.status >= 400 && e.status < 500) localStorage.removeItem(key);
-      throw e;
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function tts(actionIds?: string[], force = false) {
-    if (!stage || !scene || !session || Object.keys(activeDrafts).length) return;
-    setBusy(true);
-    audioController.stop();
-    const storageKey = 'narrationRequest:' + stage.id + ':' + scene.id;
-    const body = {
-      sessionId: session.id,
-      expectedRevision: stage.revision,
-      requestId: crypto.randomUUID(),
-      actionIds,
-      force,
-    };
-    let request = body;
-    try {
-      const prior = JSON.parse(localStorage.getItem(storageKey) || 'null');
-      if (
-        prior &&
-        prior.sessionId === body.sessionId &&
-        !!prior.force === force &&
-        JSON.stringify(prior.actionIds) === JSON.stringify(body.actionIds)
-      )
-        request = prior;
-    } catch {}
-    localStorage.setItem(storageKey, JSON.stringify(request));
-    try {
-      const value = await api<NarrationJob>(`/api/courses/${stage.id}/scenes/${scene.id}/tts`, {
-        method: 'POST',
-        body: JSON.stringify(request),
-      });
-      localStorage.setItem(jobKey(), value.id);
-      localStorage.removeItem(storageKey);
-      setJob(value);
-      onSaved(await onRefresh());
-    } catch (e) {
-      if (e instanceof ApiError && e.status >= 400 && e.status < 500) localStorage.removeItem(storageKey);
-      onError(String(e));
-    } finally {
-      setBusy(false);
-    }
   }
   useEffect(() => () => audioController.stop(), [stage?.id]);
   const previousAudio = useRef<{ sceneId: string | undefined; key: string } | null>(null);
