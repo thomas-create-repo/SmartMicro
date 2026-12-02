@@ -106,6 +106,23 @@ class ArchitectureBoundaryTest(unittest.TestCase):
             "gateway routers/middleware must go through services, not store:\n" + "\n".join(violations),
         )
 
+    def test_sql_is_confined_to_store_repositories(self) -> None:
+        allowed = ROOT / "backend" / "smartmicro" / "infra" / "store"
+        violations: list[str] = []
+        for root in (ROOT / "backend" / "smartmicro", ROOT / "backend" / "gateway"):
+            for path in sorted(root.rglob("*.py")):
+                if path.is_relative_to(allowed):
+                    continue
+                text = path.read_text(encoding="utf-8")
+                if any(marker in text for marker in (".db.execute", ".db.executescript", "store.db")):
+                    relative = path.relative_to(ROOT).as_posix()
+                    violations.append(f"  {relative}  accesses sqlite directly")
+
+        self.assertFalse(
+            violations,
+            "SQL belongs in infra/store repositories, not domain or gateway code:\n" + "\n".join(violations),
+        )
+
     def test_compatibility_imports_are_not_used(self) -> None:
         violations: list[str] = []
         for root in (ROOT / "backend", ROOT / "scripts", ROOT / "tests"):
