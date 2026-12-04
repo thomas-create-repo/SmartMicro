@@ -128,22 +128,24 @@ VIDEO_PRESET=veryfast
 
 ## 3. 文件清单
 
-### 3.0 当前实现进度（2026-12-02）
+### 3.0 当前实现进度（2026-12-04，已在本机跑通）
 
-已落地：
+已完成并在本地验证：
 
-- `backend/smartmicro/domain/video/models.py` — `Timeline` / `VideoSegment` / `Overlay`
-- `backend/smartmicro/domain/video/timeline.py` — `Stage -> Timeline` 纯函数
-- `backend/smartmicro/domain/video/manifest.py` — `Timeline -> worker manifest` 纯函数
-- `deploy/compose.yml` + `deploy/.env.example`
-- `deploy/video-worker/` — Dockerfile、FastAPI 接口、S3 读写、ASS 字幕、ffmpeg 分段渲染与 concat
-- `tests/test_video_timeline.py` — 5 条
-- `tests/test_video_manifest.py` — 2 条
-- `tests/test_video_worker.py` — 2 条（manifest 解析、ASS 字幕）
+| 层 | 文件 | 状态 |
+| --- | --- | --- |
+| 对象存储 | `deploy/compose.yml`、`scripts/init_bucket.py` | rustfs 健康，桶已建 |
+| 存储抽象 | `infra/blob/{base,local,s3}.py` | 本地与 S3 双实现，11 处读盘点已切换 |
+| 迁移 | `scripts/migrate_media_to_s3.py` | 106 个媒体迁移 + 校验全通过 |
+| 时间线 | `domain/video/{models,timeline,manifest}.py` | 纯函数 + 12 条测试 |
+| 帧捕获 | `infra/video/frames.py` | 复用 Playwright 预览，1280×720 出帧 |
+| 渲染容器 | `deploy/video-worker/` | ffmpeg 7.1.5 + Noto CJK，`/healthz` 全绿 |
+| 导出服务 | `domain/video/service.py` + `gateway/routers/videos.py` | 幂等、进度、取消 |
+| 冒烟 | `scripts/render_sample.py`、`scripts/video_export_smoke.py` | 已产出真实课程 mp4 |
 
-尚未开始：`infra/blob`、`infra/video`、`VideoExport` 服务、API、前端入口。
+实测结果：真实课程《沁园春·雪》导出 9 段 157.9s、1920×1080、30fps、AAC 48k、约 19MB，字幕烧录正常。
 
-> 本机 Docker 镜像源当前不可用（`python:3.12-slim-bookworm` 拉取 403），所以 worker **没有在本机完成 docker build**；已通过 `python -m py_compile`、`docker compose config` 和纯逻辑测试。在另一个环境构建即可。
+尚未做：前端导出入口（P7）、聚光/激光端到端验证（P8）、整课预览播放器。
 
 ### 3.1 新增
 
@@ -224,6 +226,16 @@ tests/
 name: smartmicro
 
 services:
+  # rustfs 以 uid 10001 运行；宿主机 bind mount 必须先交给它，否则启动即 FATAL
+  rustfs-init:
+    image: rustfs/rustfs:latest
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c", "mkdir -p /data /logs && chown -R 10001:10001 /data /logs"]
+    volumes:
+      - ../data/rustfs:/data
+      - ../data/rustfs-logs:/logs
+    restart: "no"
+
   rustfs:
     image: rustfs/rustfs:latest
     restart: unless-stopped
@@ -260,6 +272,8 @@ services:
       JOB_TIMEOUT_SECONDS: "900"
       SEGMENT_TIMEOUT_SECONDS: "120"
     depends_on:
+      rustfs-init:
+        condition: service_completed_successfully
       rustfs:
         condition: service_healthy
     ports:
@@ -278,7 +292,7 @@ services:
 ### 4.2 `deploy/video-worker/Dockerfile`
 
 ```dockerfile
-FROM python:3.12-slim-bookworm
+FROM python:slim
 
 # ffmpeg 来自 debian 官方包；fonts-noto-cjk 用于烧录中文字幕
 RUN apt-get update \
@@ -1416,6 +1430,17 @@ docker stats --no-stream
 - [ ] `docker compose config` 无警告
 
 ---
+
+## 18.5 本机实测踩到的坑
+
+| 现象 | 原因 | 修法 |
+| --- | --- | --- |
+| rustfs 启动即 `FATAL: File access denied`，容器反复重启 | 容器以 uid 10001 运行，bind mount 的 `data/rustfs` 属于 root | 加 `rustfs-init` 一次性服务 `chown -R 10001:10001`，`rustfs` 依赖它 `service_completed_successfully` |
+| worker 渲到 0% 就 `failed`，错误 `invalid literal for int() with base 10: 'N/A'` | ffmpeg 第一行进度是 `out_time_us=N/A` | 解析前判断 `value.isdigit()` |
+| 导出的页面只占左上角，右侧大片空白 | 预览页 `scale = min(1, width/content.width)` 不会放大 | 帧固定按设计尺寸 1280×720 截取，由 worker 的 `scale` 滤镜放大到 1920×1080 |
+| 字幕盖住页面底部文字、换行断在词中 | ASS 单行长度固定切分 | 按中文标点分段打包，最多两行，`BorderStyle=3` 加半透明底框 |
+| 幂等复用导致"改了字幕样式但视频没变" | 同一 `stageId+revision+sceneIds+burnSubtitles` 命中已完成任务 | 验证时换 `requestId` 且改变 `sceneIds`，或临时删掉 `video_job` 记录 |
+| 本地 `MEDIA_STORE=s3` 后全量测试连不上 rustfs | 测试读取真实 `.env` | `tests/support.py::local_media()` 在 setUp 里强制本地存储 |
 
 ## 19. 风险与回滚
 
