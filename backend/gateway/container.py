@@ -18,10 +18,12 @@ from backend.smartmicro.domain.narration.service import Narration
 from backend.smartmicro.domain.session.runtime import Runtime
 from backend.smartmicro.domain.session.service import SessionService
 from backend.smartmicro.domain.shared.scope import Scope
+from backend.smartmicro.domain.video.service import VideoExport
 from backend.smartmicro.infra.config import settings
 from backend.smartmicro.infra.inspection import Inspection
 from backend.smartmicro.infra.providers import Providers
 from backend.smartmicro.infra.store import Store
+from backend.smartmicro.infra.video import FrameCapture, WorkerClient
 
 
 class AppContainer:
@@ -41,9 +43,11 @@ class AppContainer:
             Tools(self.courses, self.providers, self.inspection, self.narration),
         )
         self.classrooms = Classrooms(self.store, self.courses, self.providers, scope=self.scope)
+        self.videos = VideoExport(self.courses, self.media, FrameCapture(self.inspection), WorkerClient())
         self.classroom_runtime = ClassroomRuntime(self.classrooms)
 
     async def close(self) -> None:
+        await self.videos.close()
         await self.classroom_runtime.close()
         await self.runtime.close()
         await self.classrooms.close()

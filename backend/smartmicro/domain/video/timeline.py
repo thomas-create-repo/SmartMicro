@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
+
 from backend.smartmicro.domain.course.models import Stage
 from backend.smartmicro.domain.shared.errors import fail
 
@@ -15,12 +18,24 @@ def frame_key(owner_id: str, stage_id: str, revision: int, scene_id: str, state:
     return f"frames/{owner_id}/{stage_id}/{revision}/{scene_id}@1920x1080@{state}.png"
 
 
-def audio_key(owner_id: str, stage_id: str, media_id: str) -> str:
-    return f"media/{owner_id}/{stage_id}/{media_id}.wav"
+def state_digest(state: dict | None) -> str:
+    if not state:
+        return "none"
+    return hashlib.sha256(json.dumps(state, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
+
+
+def audio_key(owner_id: str, stage_id: str, media_id: str, mime: str = "audio/wav") -> str:
+    suffix = {"audio/wav": ".wav", "audio/mpeg": ".mp3", "audio/aac": ".aac"}.get(mime, ".wav")
+    return f"media/{owner_id}/{stage_id}/{media_id}{suffix}"
 
 
 def plan(
-    stage: Stage, scene_ids: list[str] | None = None, *, owner_id: str = "local", max_seconds: int = 600
+    stage: Stage,
+    scene_ids: list[str] | None = None,
+    *,
+    owner_id: str = "local",
+    max_seconds: int = 600,
+    resolve_audio=None,
 ) -> Timeline:
     selected = [scene for scene in stage.scenes if not scene_ids or scene.id in scene_ids]
     if not selected:
@@ -42,10 +57,20 @@ def plan(
                 VideoSegment(
                     scene_id=scene.id,
                     action_id=speech.id,
-                    source_key=frame_key(owner_id, stage.id, stage.revision, scene.id),
+                    source_key=frame_key(
+                        owner_id,
+                        stage.id,
+                        stage.revision,
+                        scene.id,
+                        state_digest(getattr(scene.content, "initialState", None)),
+                    ),
                     duration=speech.duration,
                     audio_id=speech.audioId,
-                    audio_key=audio_key(owner_id, stage.id, speech.audioId),
+                    audio_key=(
+                        resolve_audio(speech.audioId)
+                        if resolve_audio
+                        else audio_key(owner_id, stage.id, speech.audioId)
+                    ),
                     caption=speech.text,
                     overlays=overlays if index == 0 else [],
                 )

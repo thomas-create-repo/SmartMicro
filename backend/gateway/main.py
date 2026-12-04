@@ -14,7 +14,7 @@ from ..smartmicro.infra import config
 from .container import AppContainer
 from .middleware.errors import domain_error, key_error, validation_error
 from .middleware.scope import request_scope
-from .routers import classrooms, courses, sessions, system
+from .routers import classrooms, courses, sessions, system, videos
 
 
 def create_app(container: AppContainer | None = None) -> FastAPI:
@@ -45,6 +45,7 @@ def create_app(container: AppContainer | None = None) -> FastAPI:
     app.include_router(sessions.router)
     app.include_router(courses.router)
     app.include_router(classrooms.router)
+    app.include_router(videos.router)
 
     assets = config.ROOT / "frontend/dist/assets"
     if assets.is_dir():
