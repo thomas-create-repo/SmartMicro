@@ -15,6 +15,7 @@ dependencies = [
   "jsonpatch>=1.33,<2",
   "langgraph>=1,<2",
   "langgraph-checkpoint-sqlite>=3,<4",
+  "boto3>=1.35,<2",
 ]
 
 [build-system]

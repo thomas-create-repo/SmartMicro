@@ -53,6 +53,18 @@ class Settings(BaseSettings):
     bailian_image_model: str = "wan2.6-t2i"
     bailian_tts_model: str = "qwen3-tts-flash"
     bailian_tts_voice: str = "Cherry"
+    media_store: Literal["local", "s3"] = "local"
+    s3_endpoint: str = "http://127.0.0.1:9000"
+    s3_bucket: str = "smartmicro"
+    s3_region: str = "us-east-1"
+    s3_access_key: str = ""
+    s3_secret_key: str = ""
+    video_worker_url: str = "http://127.0.0.1:8080"
+    video_worker_token: str = ""
+    video_max_seconds: int = 600
+    video_fps: int = 30
+    video_crf: int = 20
+    video_preset: str = "veryfast"
     openmaic_port: int = 8000
     openmaic_origin: str = "http://127.0.0.1:8000"
     max_tool_calls: int = 120
@@ -171,6 +183,8 @@ class Settings(BaseSettings):
             self.creation_api_key,
             self.image_api_key,
             self.classroom_api_key,
+            self.s3_secret_key,
+            self.video_worker_token,
         ):
             if key:
                 text = text.replace(key, "[redacted]")
@@ -196,6 +210,7 @@ class Settings(BaseSettings):
                 "SILICONFLOW_API_KEY / SILICONFLOW_TTS_MODEL",
             ),
             "preview": (any((self.data_dir / "browsers").glob("chromium*")), "浏览器预览", "项目内 Chromium"),
+            "video": (bool(self.video_worker_token), "ffmpeg 容器", "VIDEO_WORKER_TOKEN"),
         }
         result = {
             key: {"available": ok, "provider": name, "missing": None if ok else missing}
@@ -211,6 +226,13 @@ class Settings(BaseSettings):
         )
         result["image"].update(model=self.image["model"])
         result["tts"].update(model=tts["model"], voice=tts["voice"])
+        result["video"].update(
+            worker=self.video_worker_url,
+            maxSeconds=self.video_max_seconds,
+            fps=self.video_fps,
+            size=[self.video_crf, self.video_preset],
+        )
+        result["media"] = {"available": True, "provider": self.media_store, "missing": None}
         result["classroom"] = {
             "available": all(self.classroom[k] for k in ("apiKey", "baseUrl", "model")),
             "provider": self.classroom["provider"],
