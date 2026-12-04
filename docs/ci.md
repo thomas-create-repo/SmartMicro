@@ -14,9 +14,10 @@ GitHub Actions workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.ym
 npm ci --ignore-scripts
 uv sync --locked
 npm run contracts && git diff --exit-code -- contracts
-uv run ruff check backend tests scripts
-uv run ruff format --check backend tests scripts
+uv run ruff check backend tests scripts deploy/video-worker/app
+uv run ruff format --check backend tests scripts deploy/video-worker/app
 uv run python scripts/check_size.py --check
+docker compose --env-file deploy/.env.example -f deploy/compose.yml config > /dev/null
 uv run python -m unittest discover -s tests
 ```
 

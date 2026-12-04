@@ -130,17 +130,20 @@ VIDEO_PRESET=veryfast
 
 ### 3.0 当前实现进度（2026-12-02）
 
-已落地、且不依赖 Docker/ffmpeg 的部分：
+已落地：
 
 - `backend/smartmicro/domain/video/models.py` — `Timeline` / `VideoSegment` / `Overlay`
 - `backend/smartmicro/domain/video/timeline.py` — `Stage -> Timeline` 纯函数
 - `backend/smartmicro/domain/video/manifest.py` — `Timeline -> worker manifest` 纯函数
+- `deploy/compose.yml` + `deploy/.env.example`
+- `deploy/video-worker/` — Dockerfile、FastAPI 接口、S3 读写、ASS 字幕、ffmpeg 分段渲染与 concat
 - `tests/test_video_timeline.py` — 5 条
 - `tests/test_video_manifest.py` — 2 条
+- `tests/test_video_worker.py` — 2 条（manifest 解析、ASS 字幕）
 
-尚未开始：`infra/blob`、`infra/video`、`deploy/`、API、前端入口。
+尚未开始：`infra/blob`、`infra/video`、`VideoExport` 服务、API、前端入口。
 
-> 注意：当前工作区里 `backend/smartmicro/infra/providers/{common,tts}.py` 有**未提交的本地改动**，会导致全量测试出现 `VOICE_INCOMPATIBLE`。视频相关测试不受影响；提交/整理那部分改动后再跑全量。
+> 本机 Docker 镜像源当前不可用（`python:3.12-slim-bookworm` 拉取 403），所以 worker **没有在本机完成 docker build**；已通过 `python -m py_compile`、`docker compose config` 和纯逻辑测试。在另一个环境构建即可。
 
 ### 3.1 新增
 
