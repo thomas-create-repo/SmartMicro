@@ -1,6 +1,15 @@
 name: smartmicro
 
 services:
+  rustfs-init:
+    image: rustfs/rustfs:latest
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c", "mkdir -p /data /logs && chown -R 10001:10001 /data /logs"]
+    volumes:
+      - ../data/rustfs:/data
+      - ../data/rustfs-logs:/logs
+    restart: "no"
+
   rustfs:
     image: rustfs/rustfs:latest
     restart: unless-stopped
@@ -37,6 +46,8 @@ services:
       MAX_CONCURRENT: "1"
       JOB_TIMEOUT_SECONDS: "900"
     depends_on:
+      rustfs-init:
+        condition: service_completed_successfully
       rustfs:
         condition: service_healthy
     ports:
