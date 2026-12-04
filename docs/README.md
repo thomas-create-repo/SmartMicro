@@ -17,6 +17,8 @@
 - [课堂运行时](classroom-runtime.md)
 - [Pi 事件与工具](pi-events-tools.md)
 - [Pi SDK 桥接](../agent-runtime/README.md)
+- [微视频导出实施方案](video-export.md)：ffmpeg + 容器 + rustfs
+- [CI](ci.md)：质量门与本地等价命令
 
 ## 迁移说明
 

@@ -13,11 +13,12 @@ SmartMicro/
 │   │   ├── routers/
 │   │   └── schemas/
 │   ├── smartmicro/           # Agent/领域层：不得 import gateway 或 fastapi
-│   │   ├── domain/           # course / classroom / session / narration / shared
+│   │   ├── domain/           # course / classroom / session / narration / shared / video
 │   │   ├── agent/            # pi / skills / tools / contracts
-│   │   └── infra/            # store / providers / inspection / config
+│   │   └── infra/            # store / providers / inspection / blob / config
 │   └── __main__.py
 ├── agent-runtime/            # Pi SDK 桥接（Node/TypeScript）
+├── deploy/                   # compose.yml + ffmpeg video-worker 镜像
 ├── frontend/
 │   └── src/
 │       ├── app/              # App、入口、Preview 页面
@@ -49,6 +50,8 @@ SmartMicro/
 - 原生 SQL 只允许出现在 `smartmicro/infra/store/`；`tests/test_architecture_boundary.py` 会扫描 domain 和 gateway。
 - `smartmicro/domain/shared/scope.py` 定义 `Scope(owner_id, tenant_id)`；`AppContainer` 接收 Scope，默认 `Scope.local()`，并传给 `Courses`、`SessionService`、`MediaService`、`Classrooms` 和 `Store`。
 - 多租户尚未实现；后续只需把 tenant 过滤落到 repository，不恢复全局当前用户。
+- `subprocess` 只允许出现在 `smartmicro/infra/video/`（以及 `deploy/video-worker`）；`boto3` 只允许出现在 `smartmicro/infra/blob/` 与 `smartmicro/infra/video/`。
+- 微视频导出方案见 `docs/video-export.md`，决策记录在 `decisions/002-video-export.md`。
 
 ## 当前范围
 
