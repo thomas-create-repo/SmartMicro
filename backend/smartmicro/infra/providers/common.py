@@ -12,11 +12,23 @@ BAILIAN_VOICES = {
     "Serena": "苏瑶 · 温柔女声",
     "Ethan": "晨煦 · 阳光男声",
     "Chelsie": "千雪 · 二次元女声",
+    "longanlingxin_v3.1": "龙安灵心 · 温柔女声",
+    "longanhuan_v3.1": "龙安欢 · 活泼女声",
+    "longanfengyue_v3.1": "龙安风悦 · 情感女声",
+    "xunanchuan_v3.1": "许南川 · 磁性男声",
 }
-TTS_MODELS = {"qwen3-tts-flash", "qwen3-tts-flash-2025-09-18", "qwen3-tts-flash-2025-11-27"}
+QWEN3_TTS_MODELS = {"qwen3-tts-flash", "qwen3-tts-flash-2025-09-18", "qwen3-tts-flash-2025-11-27"}
+QWEN_AUDIO_TTS_MODELS = {"qwen-audio-3.1-tts-plus"}
+TTS_MODELS = QWEN3_TTS_MODELS | QWEN_AUDIO_TTS_MODELS
 VOICE_MODELS = {
-    voice: TTS_MODELS - ({"qwen3-tts-flash-2025-09-18"} if voice in {"Serena", "Chelsie"} else set())
-    for voice in BAILIAN_VOICES
+    "Cherry": QWEN3_TTS_MODELS,
+    "Serena": QWEN3_TTS_MODELS - {"qwen3-tts-flash-2025-09-18"},
+    "Ethan": QWEN3_TTS_MODELS,
+    "Chelsie": QWEN3_TTS_MODELS - {"qwen3-tts-flash-2025-09-18"},
+    "longanlingxin_v3.1": QWEN_AUDIO_TTS_MODELS,
+    "longanhuan_v3.1": QWEN_AUDIO_TTS_MODELS,
+    "longanfengyue_v3.1": QWEN_AUDIO_TTS_MODELS,
+    "xunanchuan_v3.1": QWEN_AUDIO_TTS_MODELS,
 }
 VOICE_REFERENCE = "https://help.aliyun.com/zh/model-studio/qwen-tts-voice-list"
 SILICONFLOW_VOICES = {

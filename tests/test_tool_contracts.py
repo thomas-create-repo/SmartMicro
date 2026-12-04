@@ -33,8 +33,11 @@ from backend.smartmicro.domain.session.runtime import Runtime
 from backend.smartmicro.domain.shared.model import digest
 from backend.smartmicro.infra.config import ROOT, settings
 from backend.smartmicro.infra.inspection import Inspection
-from backend.smartmicro.infra.providers import Providers
+from backend.smartmicro.infra.providers import Providers, voice_catalog
 from backend.smartmicro.infra.store import Store
+
+TEST_VOICE = settings.bailian_tts_voice
+ALTERNATE_VOICE = next(voice for voice in voice_catalog() if voice != TEST_VOICE)
 
 
 def classroom():
@@ -62,7 +65,7 @@ def classroom():
         id="course",
         title="折射",
         approvedPlan=plan,
-        teacher=Teacher(model="qwen3-tts-flash", voice="Cherry"),
+        teacher=Teacher(model=settings.tts_model, voice=TEST_VOICE),
         scenes=scenes,
     )
 
@@ -655,8 +658,10 @@ class Contracts(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(renamed.approvedPlan.pages[0].title, "新标题")
         self.assertEqual(renamed.scenes[0].title, "新标题")
         rev = edited["data"]["revision"]
-        voice = await self.call("set_teacher_voice", {"stageId": "course", "expectedRevision": rev, "voiceId": "Ethan"})
-        self.assertEqual(voice["data"]["teacher"]["voice"], "Ethan")
+        voice = await self.call(
+            "set_teacher_voice", {"stageId": "course", "expectedRevision": rev, "voiceId": ALTERNATE_VOICE}
+        )
+        self.assertEqual(voice["data"]["teacher"]["voice"], ALTERNATE_VOICE)
         rev = voice["data"]["revision"]
         self.p.generate = AsyncMock(return_value=self.stage.scenes[0].model_dump())
         gen = await self.call(
@@ -711,7 +716,7 @@ class Contracts(unittest.IsolatedAsyncioTestCase):
     def test_fingerprint_dependencies_and_scoped_completion(self):
         before = copy.deepcopy(self.stage)
         after = copy.deepcopy(before)
-        after.teacher.voice = "Ethan"
+        after.teacher.voice = ALTERNATE_VOICE
         self.assertEqual(render_fingerprint(before, before.scenes[0]), render_fingerprint(after, after.scenes[0]))
         self.assertEqual(visual_fingerprint(before, before.scenes[0]), visual_fingerprint(after, after.scenes[0]))
         self.assertNotEqual(program_fingerprint(before, before.scenes[0]), program_fingerprint(after, after.scenes[0]))
@@ -741,7 +746,9 @@ class Contracts(unittest.IsolatedAsyncioTestCase):
     async def test_voice_selection_preserves_language(self):
         self.stage.teacher.language = "English"
         self.store.put("stage", self.stage.id, self.stage.model_dump())
-        result = await self.call("set_teacher_voice", {"stageId": "course", "expectedRevision": 1, "voiceId": "Ethan"})
+        result = await self.call(
+            "set_teacher_voice", {"stageId": "course", "expectedRevision": 1, "voiceId": ALTERNATE_VOICE}
+        )
         self.assertEqual(result["data"]["teacher"]["language"], "English")
 
     async def test_gateway_size_error_before_paid_call(self):
@@ -792,7 +799,7 @@ class Contracts(unittest.IsolatedAsyncioTestCase):
             "passed": True,
         }
         newer = copy.deepcopy(self.stage)
-        newer.teacher.voice = "Ethan"
+        newer.teacher.voice = ALTERNATE_VOICE
         self.assertTrue(report_matches(report, newer, newer.scenes[0], self.store))
         newer.scenes[0].actions[0].text = "改变科学结论"
         self.assertFalse(report_matches(report, newer, newer.scenes[0], self.store))

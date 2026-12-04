@@ -182,7 +182,7 @@ class ClassroomTests(unittest.IsolatedAsyncioTestCase):
             id="stage1",
             title="折射",
             approvedPlan=Plan(title="折射", audience="初中", objectives=["理解折射"], pages=[page]),
-            teacher=Teacher(model="qwen3-tts-flash", voice="Cherry"),
+            teacher=Teacher(model=settings.tts_model, voice=settings.bailian_tts_voice),
             scenes=[scene],
         )
         self.store.put("stage", self.stage.id, self.stage.model_dump())

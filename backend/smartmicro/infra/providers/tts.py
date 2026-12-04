@@ -42,7 +42,8 @@ class TTSMixin:
     async def tts(self, stage_id, text, teacher, signature, *, force=False, on_state=None):
         config = settings.tts
         if not config["apiKey"]:
-            fail("MISSING_CONFIG", "请配置 SILICONFLOW_API_KEY")
+            missing = "BAILIAN_API_KEY" if config["provider"] == "bailian" else "SILICONFLOW_API_KEY"
+            fail("MISSING_CONFIG", f"请配置 {missing}")
         validate_teacher(teacher)
         if len(text) > 600:
             fail("SPEECH_LENGTH", "单段讲稿超过 600 字，请拆成多个 speech 动作")
@@ -61,14 +62,24 @@ class TTSMixin:
             if on_state:
                 on_state("requesting")
             if config["provider"] == "bailian":
+                # Qwen-Audio-TTS uses the speech-synthesis endpoint; legacy qwen3-tts-flash
+                # keeps the multimodal-generation endpoint for compatibility.
+                qwen_audio = teacher.model.startswith("qwen-audio-")
+                path = (
+                    "/api/v1/services/audio/tts/SpeechSynthesizer"
+                    if qwen_audio
+                    else "/api/v1/services/aigc/multimodal-generation/generation"
+                )
+                body = {"text": text, "voice": teacher.voice}
+                if qwen_audio:
+                    body.update(format="wav", sample_rate=24000)
+                else:
+                    body["language_type"] = teacher.language
                 value = await self.request(
                     "POST",
-                    config["baseUrl"].rstrip("/") + "/api/v1/services/aigc/multimodal-generation/generation",
+                    config["baseUrl"].rstrip("/") + path,
                     headers={"Authorization": "Bearer " + config["apiKey"]},
-                    json={
-                        "model": teacher.model,
-                        "input": {"text": text, "voice": teacher.voice, "language_type": teacher.language},
-                    },
+                    json={"model": teacher.model, "input": body},
                 )
                 task["url"] = value.get("output", {}).get("audio", {}).get("url")
                 task["expiresAt"] = value.get("output", {}).get("audio", {}).get("expires_at")

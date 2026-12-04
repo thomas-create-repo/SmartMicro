@@ -173,11 +173,34 @@ class TtsTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(media["voice"], "Cherry")
         self.providers.request.assert_awaited_once()
 
+    async def test_qwen_audio_voice_uses_speech_synthesis_endpoint(self):
+        teacher = Teacher(model="qwen-audio-3.1-tts-plus", voice="longanhuan_v3.1")
+        with patch.object(settings, "bailian_tts_model", "qwen-audio-3.1-tts-plus"):
+            self.providers.request = AsyncMock(return_value={"output": {"audio": {"url": URL}}})
+            media = await self.providers.tts("course", "你好", teacher, "sig")
+        self.assertEqual(media["duration"], 0.1)
+        request = self.providers.request.await_args
+        self.assertTrue(request.args[1].endswith("/api/v1/services/audio/tts/SpeechSynthesizer"))
+        self.assertEqual(
+            request.kwargs["json"],
+            {
+                "model": "qwen-audio-3.1-tts-plus",
+                "input": {"text": "你好", "voice": "longanhuan_v3.1", "format": "wav", "sample_rate": 24000},
+            },
+        )
+
     async def test_voice_catalog_filters_older_model(self):
         with patch.object(settings, "bailian_tts_model", "qwen3-tts-flash-2025-09-18"):
             self.assertEqual({v["id"] for v in self.providers.voices()["voices"]}, {"Cherry", "Ethan"})
             with self.assertRaises(DomainError):
                 validate_teacher(Teacher(model=settings.bailian_tts_model, voice="Serena"))
+        with patch.object(settings, "bailian_tts_model", "qwen-audio-3.1-tts-plus"):
+            self.assertEqual(
+                {v["id"] for v in self.providers.voices()["voices"]},
+                {"longanlingxin_v3.1", "longanhuan_v3.1", "longanfengyue_v3.1", "xunanchuan_v3.1"},
+            )
+            with self.assertRaises(DomainError):
+                validate_teacher(Teacher(model="qwen-audio-3.1-tts-plus", voice="Cherry"))
 
     def classroom(self):
         page = PlanPage(id="p1", title="测试", type="quiz", brief="测试")
