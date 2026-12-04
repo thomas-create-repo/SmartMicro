@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
+from support import local_media
 from test_tool_contracts import classroom
 
 from backend.smartmicro.agent.tools.catalog import TOOLS
@@ -28,6 +29,7 @@ def own(store, stage):
 
 class TaskFreeContracts(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
+        self.enterContext(local_media())
         self.tmp = tempfile.TemporaryDirectory()
         self.root = patch("backend.smartmicro.infra.config.ROOT", Path(self.tmp.name))
         self.root.start()

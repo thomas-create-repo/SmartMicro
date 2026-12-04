@@ -5,7 +5,7 @@ from __future__ import annotations
 import base64
 
 from ...domain.shared.errors import fail
-from ...domain.video.timeline import frame_key, state_digest
+from ...domain.video.timeline import FRAME_HEIGHT, FRAME_WIDTH, frame_key, state_digest
 from ..blob import media_store
 
 
@@ -26,7 +26,7 @@ class FrameCapture:
 
         if blobs.exists(BlobRef(blobs.name, key)):
             return key
-        snapshot = await self.inspection.preview(stage, scene, 1920, 1080, state)
+        snapshot = await self.inspection.preview(stage, scene, FRAME_WIDTH, FRAME_HEIGHT, state)
         body = base64.b64decode(snapshot["image"]["data"])
         blobs.put(key, body, "image/png")
         if not blobs.exists(BlobRef(blobs.name, key)):

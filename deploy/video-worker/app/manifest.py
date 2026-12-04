@@ -38,7 +38,7 @@ class Manifest(BaseModel):
     jobId: str
     output: Output
     audio: dict = {"sampleRate": 48000, "channels": 2}
-    subtitles: dict = {"burn": True, "fontName": "Noto Sans CJK SC", "fontSize": 44}
+    subtitles: dict = {"burn": True, "fontName": "Noto Sans CJK SC", "fontSize": 42}
     segments: list[Segment]
 
     @property

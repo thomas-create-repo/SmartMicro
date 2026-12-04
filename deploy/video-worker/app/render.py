@@ -69,7 +69,7 @@ def _filter(segment: Segment, manifest: Manifest, work: Path, index: int) -> str
             segment.caption["text"],
             segment.duration,
             manifest.subtitles.get("fontName", "Noto Sans CJK SC"),
-            manifest.subtitles.get("fontSize", 44),
+            manifest.subtitles.get("fontSize", 42),
         )
         filters.append(f"ass={subtitles}")
     return ",".join(filters) + ",format=yuv420p"
@@ -139,7 +139,9 @@ async def _run(args: list[str], duration: float, on_progress: Callable[[float], 
         async for raw in proc.stdout:
             line = raw.decode(errors="ignore")
             if line.startswith("out_time_us=") and duration:
-                on_progress(min(1.0, int(line.split("=", 1)[1]) / 1_000_000 / duration))
+                value = line.split("=", 1)[1].strip()
+                if value.isdigit():
+                    on_progress(min(1.0, int(value) / 1_000_000 / duration))
         if task.done() and task.result():
             os.killpg(proc.pid, signal.SIGTERM)
     finally:

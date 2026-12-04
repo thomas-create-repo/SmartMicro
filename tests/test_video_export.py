@@ -14,7 +14,7 @@ from backend.smartmicro.infra.store import Store
 
 class FakeFrames:
     async def ensure_all(self, stage, scenes):
-        return {scene.id: f"frames/local/{stage.id}/1/{scene.id}@1920x1080@none.png" for scene in scenes}
+        return {scene.id: f"frames/local/{stage.id}/1/{scene.id}@none.png" for scene in scenes}
 
 
 class FakeWorker:

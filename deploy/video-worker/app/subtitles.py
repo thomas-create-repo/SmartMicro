@@ -13,7 +13,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Caption,{font},{size},&H00FFFFFF,&H000000FF,&H00101010,&H64000000,0,0,0,0,100,100,0,0,1,3,1,2,80,80,60,1
+Style: Caption,{font},{size},&H00FFFFFF,&H000000FF,&H00101010,&H99000000,0,0,0,0,100,100,0,0,3,1,0,2,60,60,42,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -26,10 +26,45 @@ def _timestamp(seconds: float) -> str:
     return f"{int(hours)}:{int(minutes):02d}:{seconds:05.2f}"
 
 
-def _wrap(text: str, width: int = 20) -> str:
+def _wrap(text: str, width: int = 26) -> str:
+    """Pack clauses ending at punctuation, then hard-split anything still too long."""
     text = " ".join(text.split())
-    lines = [text[index : index + width] for index in range(0, len(text), width)]
-    return r"\N".join(lines[:2]) or " "
+    clauses: list[str] = []
+    buffer = ""
+    for char in text:
+        buffer += char
+        if char in "。！？；，、,.;!?":
+            clauses.append(buffer)
+            buffer = ""
+    if buffer:
+        clauses.append(buffer)
+
+    lines: list[str] = []
+    current = ""
+    for clause in clauses:
+        while len(clause) > width:
+            if current:
+                lines.append(current)
+                current = ""
+            lines.append(clause[:width])
+            clause = clause[width:]
+        if len(current) + len(clause) <= width:
+            current += clause
+        else:
+            if current:
+                lines.append(current)
+            current = clause
+    if current:
+        lines.append(current)
+    # A clause may start with punctuation; keep it at the end of the previous line.
+    fixed: list[str] = []
+    for line in lines:
+        if fixed and line[:1] in "，。、；：！？,.;:!?":
+            fixed[-1] += line[0]
+            line = line[1:]
+        if line:
+            fixed.append(line)
+    return r"\N".join(fixed[:2]) or " "
 
 
 def write(path: Path, caption: str, duration: float, font: str = "Noto Sans CJK SC", size: int = 44) -> Path:

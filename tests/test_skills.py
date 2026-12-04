@@ -5,6 +5,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from support import local_media
+
 from backend.smartmicro.agent.skills.registry import SkillRegistry
 from backend.smartmicro.agent.tools.documents import page_text
 from backend.smartmicro.domain.course.service import Courses, DomainError
@@ -14,6 +16,7 @@ from backend.smartmicro.infra.store import Store
 
 class Skills(unittest.TestCase):
     def setUp(self):
+        self.enterContext(local_media())
         self.temp = tempfile.TemporaryDirectory(dir=ROOT / "data")
         self.root = Path(self.temp.name)
         self.skills = self.root / "skills" / "agent-runtime"

@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from support import local_media
 from test_tool_contracts import classroom
 
 from backend.smartmicro.agent.tools.registry import Tools
@@ -24,6 +25,7 @@ from backend.smartmicro.infra.store import Store
 
 class SdkRuntime(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
+        self.enterContext(local_media())
         self.temp = tempfile.TemporaryDirectory(dir=ROOT / "data")
         self.patches = []
         for name, value in [

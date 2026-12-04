@@ -137,7 +137,9 @@ class VideoExport:
         except asyncio.CancelledError:
             self._save(job["id"], status="cancelled", updatedAt=now())
         except Exception as exc:  # noqa: BLE001
-            self._save(job["id"], status="failed", error=getattr(exc, "code", None) or str(exc)[:300], updatedAt=now())
+            code = getattr(exc, "code", None) or "VIDEO_FAILED"
+            detail = str(exc)[:300]
+            self._save(job["id"], status="failed", error=code, message=detail, updatedAt=now())
 
     def _register(self, stage: Stage, job: dict, manifest: dict) -> dict:
         blobs = media_store()

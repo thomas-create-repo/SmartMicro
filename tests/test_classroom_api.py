@@ -4,6 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import httpx
+from support import local_media
 from test_tool_contracts import classroom
 
 from backend.gateway.container import AppContainer
@@ -15,6 +16,7 @@ from backend.smartmicro.infra.config import settings
 
 class ClassroomApiTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
+        self.enterContext(local_media())
         self.temp = tempfile.TemporaryDirectory()
         self.patch = patch("backend.smartmicro.infra.config.ROOT", Path(self.temp.name))
         self.patch.start()

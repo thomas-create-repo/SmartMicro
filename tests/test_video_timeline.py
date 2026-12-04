@@ -51,7 +51,7 @@ class TimelineTests(unittest.TestCase):
             plan(ready_stage(), max_seconds=10)
         self.assertEqual(caught.exception.code, "VIDEO_TOO_LONG")
         self.assertEqual(frame_key("local", "course", 3, "s1"), frame_key("local", "course", 3, "s1"))
-        self.assertIn("/3/s1@1920x1080@none.png", frame_key("local", "course", 3, "s1"))
+        self.assertIn("/3/s1@none.png", frame_key("local", "course", 3, "s1"))
 
 
 if __name__ == "__main__":

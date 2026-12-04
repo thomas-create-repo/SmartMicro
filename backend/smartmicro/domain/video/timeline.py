@@ -14,8 +14,13 @@ VISUAL_SECONDS = 1.4
 VISUAL_START = 0.4
 
 
+FRAME_WIDTH = 1280
+FRAME_HEIGHT = 720
+
+
 def frame_key(owner_id: str, stage_id: str, revision: int, scene_id: str, state: str = "none") -> str:
-    return f"frames/{owner_id}/{stage_id}/{revision}/{scene_id}@1920x1080@{state}.png"
+    """Design-space frame; the worker scales it up to the requested output size."""
+    return f"frames/{owner_id}/{stage_id}/{revision}/{scene_id}@{state}.png"
 
 
 def state_digest(state: dict | None) -> str:

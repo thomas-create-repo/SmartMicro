@@ -43,6 +43,6 @@ def to_manifest(
             "preset": preset,
         },
         "audio": {"sampleRate": 48000, "channels": 2},
-        "subtitles": {"burn": burn_subtitles, "fontName": "Noto Sans CJK SC", "fontSize": 44},
+        "subtitles": {"burn": burn_subtitles, "fontName": "Noto Sans CJK SC", "fontSize": 42},
         "segments": segments,
     }

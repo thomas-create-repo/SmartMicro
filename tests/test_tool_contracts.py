@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 from pydantic import ValidationError
+from support import local_media
 
 from backend.smartmicro.agent.contracts.export import tool_parameters
 from backend.smartmicro.agent.tools.args import Check, Grep, Read
@@ -75,6 +76,7 @@ def classroom():
 
 class Contracts(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
+        self.enterContext(local_media())
         self.temp = tempfile.TemporaryDirectory()
         self.patch = patch("backend.smartmicro.infra.config.ROOT", Path(self.temp.name))
         self.patch.start()
