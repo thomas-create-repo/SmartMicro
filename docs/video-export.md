@@ -128,6 +128,20 @@ VIDEO_PRESET=veryfast
 
 ## 3. 文件清单
 
+### 3.0 当前实现进度（2026-12-02）
+
+已落地、且不依赖 Docker/ffmpeg 的部分：
+
+- `backend/smartmicro/domain/video/models.py` — `Timeline` / `VideoSegment` / `Overlay`
+- `backend/smartmicro/domain/video/timeline.py` — `Stage -> Timeline` 纯函数
+- `backend/smartmicro/domain/video/manifest.py` — `Timeline -> worker manifest` 纯函数
+- `tests/test_video_timeline.py` — 5 条
+- `tests/test_video_manifest.py` — 2 条
+
+尚未开始：`infra/blob`、`infra/video`、`deploy/`、API、前端入口。
+
+> 注意：当前工作区里 `backend/smartmicro/infra/providers/{common,tts}.py` 有**未提交的本地改动**，会导致全量测试出现 `VOICE_INCOMPATIBLE`。视频相关测试不受影响；提交/整理那部分改动后再跑全量。
+
 ### 3.1 新增
 
 ```text
