@@ -37,7 +37,10 @@ from backend.smartmicro.infra.providers import Providers, voice_catalog
 from backend.smartmicro.infra.store import Store
 
 TEST_VOICE = settings.bailian_tts_voice
-ALTERNATE_VOICE = next(voice for voice in voice_catalog() if voice != TEST_VOICE)
+
+
+def alternate_voice():
+    return next(voice for voice in voice_catalog() if voice != TEST_VOICE)
 
 
 def classroom():
@@ -659,9 +662,9 @@ class Contracts(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(renamed.scenes[0].title, "新标题")
         rev = edited["data"]["revision"]
         voice = await self.call(
-            "set_teacher_voice", {"stageId": "course", "expectedRevision": rev, "voiceId": ALTERNATE_VOICE}
+            "set_teacher_voice", {"stageId": "course", "expectedRevision": rev, "voiceId": alternate_voice()}
         )
-        self.assertEqual(voice["data"]["teacher"]["voice"], ALTERNATE_VOICE)
+        self.assertEqual(voice["data"]["teacher"]["voice"], alternate_voice())
         rev = voice["data"]["revision"]
         self.p.generate = AsyncMock(return_value=self.stage.scenes[0].model_dump())
         gen = await self.call(
@@ -716,7 +719,7 @@ class Contracts(unittest.IsolatedAsyncioTestCase):
     def test_fingerprint_dependencies_and_scoped_completion(self):
         before = copy.deepcopy(self.stage)
         after = copy.deepcopy(before)
-        after.teacher.voice = ALTERNATE_VOICE
+        after.teacher.voice = alternate_voice()
         self.assertEqual(render_fingerprint(before, before.scenes[0]), render_fingerprint(after, after.scenes[0]))
         self.assertEqual(visual_fingerprint(before, before.scenes[0]), visual_fingerprint(after, after.scenes[0]))
         self.assertNotEqual(program_fingerprint(before, before.scenes[0]), program_fingerprint(after, after.scenes[0]))
@@ -747,7 +750,7 @@ class Contracts(unittest.IsolatedAsyncioTestCase):
         self.stage.teacher.language = "English"
         self.store.put("stage", self.stage.id, self.stage.model_dump())
         result = await self.call(
-            "set_teacher_voice", {"stageId": "course", "expectedRevision": 1, "voiceId": ALTERNATE_VOICE}
+            "set_teacher_voice", {"stageId": "course", "expectedRevision": 1, "voiceId": alternate_voice()}
         )
         self.assertEqual(result["data"]["teacher"]["language"], "English")
 
@@ -799,7 +802,7 @@ class Contracts(unittest.IsolatedAsyncioTestCase):
             "passed": True,
         }
         newer = copy.deepcopy(self.stage)
-        newer.teacher.voice = ALTERNATE_VOICE
+        newer.teacher.voice = alternate_voice()
         self.assertTrue(report_matches(report, newer, newer.scenes[0], self.store))
         newer.scenes[0].actions[0].text = "改变科学结论"
         self.assertFalse(report_matches(report, newer, newer.scenes[0], self.store))
