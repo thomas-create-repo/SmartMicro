@@ -6,6 +6,7 @@ import io
 
 from ...domain.shared.errors import fail
 from ...domain.shared.model import digest
+from ..blob import media_ref, media_store
 from ..config import settings
 
 
@@ -53,7 +54,7 @@ class ImageMixin:
                 self.store.put("media_task", task_id, task)
         if task and task.get("mediaId"):
             media = self.store.find("media", task["mediaId"])
-            if media and (settings.data_dir / "media" / media["file"]).is_file():
+            if media and media_store().exists(media_ref(media)):
                 return media
         if not task:
             task = {
@@ -159,7 +160,7 @@ class ImageMixin:
         task = self.store.find("media_task", task_id)
         if task and task.get("mediaId"):
             media = self.store.find("media", task["mediaId"])
-            if media and (settings.data_dir / "media" / media["file"]).is_file():
+            if media and media_store().exists(media_ref(media)):
                 return media
         urls = (task or {}).get("urls", [])
         if not task:

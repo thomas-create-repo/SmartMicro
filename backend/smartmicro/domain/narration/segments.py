@@ -4,6 +4,7 @@ import asyncio
 
 from backend.smartmicro.domain.course.models import audio_signature
 from backend.smartmicro.domain.shared.errors import fail
+from backend.smartmicro.infra.blob import media_ref, media_store
 from backend.smartmicro.infra.config import settings
 
 
@@ -43,7 +44,7 @@ class NarrationSegmentMixin:
                 for m in self.store.list("media")
                 if m.get("stageId") == stage_id
                 and m.get("signature") == signature
-                and (settings.data_dir / "media" / m["file"]).is_file()
+                and media_store().exists(media_ref(m))
             ),
             None,
         )

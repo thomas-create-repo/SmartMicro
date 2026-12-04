@@ -8,6 +8,7 @@ from backend.smartmicro.domain.course.models import (
 )
 from backend.smartmicro.domain.shared.errors import DomainError, fail
 from backend.smartmicro.domain.shared.model import digest, uid
+from backend.smartmicro.infra.blob import media_ref, media_store
 from backend.smartmicro.infra.config import settings
 from backend.smartmicro.infra.store import now
 
@@ -111,7 +112,7 @@ class InspectionChecksMixin:
                     action.audioStatus != "ready"
                     or action.audioSignature != audio_signature(action, stage.teacher)
                     or not media
-                    or not (settings.data_dir / "media" / media["file"]).is_file()
+                    or not media_store().exists(media_ref(media))
                 ):
                     issue("AUDIO_INVALID", action.id, "讲稿缺少当前签名的可读音频")
         coverage.append("讲稿音频签名与本地媒体")

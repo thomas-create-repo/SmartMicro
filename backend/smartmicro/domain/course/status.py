@@ -1,7 +1,7 @@
 """Readiness calculated from current documents, audio and inspection fingerprints."""
 
 from backend.smartmicro.domain.course.models import audio_signature, report_matches
-from backend.smartmicro.infra.config import settings
+from backend.smartmicro.infra.blob import media_ref, media_store
 
 
 class CourseStatus:
@@ -42,7 +42,7 @@ class CourseStatus:
                 for e in scene.content.elements:
                     if e.type == "image":
                         m = self.courses.store.find("media", e.mediaId)
-                        if not m or not (settings.data_dir / "media" / m["file"]).is_file():
+                        if not m or not media_store().exists(media_ref(m)):
                             add("IMAGE_UNREADABLE", "failed", page, scene, f"{scene.title}：配图 {e.id} 不可读取")
             if not any(a.type == "speech" for a in scene.actions):
                 add("SPEECH_MISSING", "missing", page, scene, f"{scene.title}：缺少老师讲解")
@@ -53,7 +53,7 @@ class CourseStatus:
                         a.audioStatus != "ready"
                         or a.audioSignature != audio_signature(a, stage.teacher)
                         or not m
-                        or not (settings.data_dir / "media" / m["file"]).is_file()
+                        or not media_store().exists(media_ref(m))
                     ):
                         add(
                             "AUDIO_INVALID",

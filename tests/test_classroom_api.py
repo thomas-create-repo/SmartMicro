@@ -105,7 +105,7 @@ class ClassroomApiTests(unittest.IsolatedAsyncioTestCase):
         session = await self.create()
         self.container.classrooms.reference_media(session["id"], "retained")
         with self.assertRaises(DomainError) as exc:
-            self.store.remove_media("retained", media_dir)
+            self.store.remove_media("retained")
         self.assertEqual(exc.exception.code, "MEDIA_REFERENCED")
         self.store.put("course_owner", "course", {"ownerId": "local", "deletedAt": "fixture"})
         response = await self.client.get("/api/media/retained")

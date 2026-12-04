@@ -85,7 +85,7 @@ class StoreConnectionMixin:
     def tenant_id(self) -> str:
         return self.scope.tenant_id
 
-    def remove_media(self, media_id: str, directory: Path):
+    def remove_media(self, media_id: str):
         """Maintenance deletion refuses pinned classroom and current course media.
 
         There is no automatic GC. Use this method for future cleanup instead of
@@ -106,10 +106,9 @@ class StoreConnectionMixin:
                     )
             if pinned:
                 fail("MEDIA_REFERENCED", "媒体仍被课程或保留的课堂引用，不能清理")
-            path = (directory / record["file"]).resolve()
-            if path.parent != directory.resolve():
-                fail("MEDIA_PATH", "媒体路径越界")
-            path.unlink(missing_ok=True)
+            from backend.smartmicro.infra.blob import media_ref, media_store
+
+            media_store().delete(media_ref(record))
             self.db.execute("DELETE FROM records WHERE kind='media' AND id=?", (media_id,))
 
     def owned(self, kind, id):

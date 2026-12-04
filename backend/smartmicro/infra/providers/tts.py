@@ -5,6 +5,7 @@ import wave
 
 from ...domain.shared.errors import fail
 from ...domain.shared.model import digest
+from ..blob import media_ref, media_store
 from ..config import settings
 from .common import (
     SILICONFLOW_VOICE_REFERENCE,
@@ -30,7 +31,7 @@ class TTSMixin:
             }
             sample = self.store.find("voice_sample", digest([config["baseUrl"], config["model"], voice]))
             media = self.store.find("media", sample["mediaId"]) if sample else None
-            if media and (settings.data_dir / "media" / media["file"]).is_file():
+            if media and media_store().exists(media_ref(media)):
                 entry.update(sampleAudioId=media["id"], verifiedAt=sample["verifiedAt"], sampleVerified=True)
             voices.append(entry)
         if config["provider"] == "bailian":
@@ -52,7 +53,7 @@ class TTSMixin:
         if task and not force:
             if task.get("mediaId"):
                 media = self.store.find("media", task["mediaId"])
-                if media and (settings.data_dir / "media" / media["file"]).is_file():
+                if media and media_store().exists(media_ref(media)):
                     return media
             if not task.get("url") and not task.get("bodyFile"):
                 fail("MEDIA_UNCERTAIN", "上次语音请求未保存结果，不能自动重复付费请求；确认后可显式 force 重试")

@@ -94,7 +94,7 @@ def visual_fingerprint(stage, scene, store=None):
 
 
 def program_fingerprint(stage, scene, store=None):
-    from backend.smartmicro.infra.config import settings
+    from backend.smartmicro.infra.blob import media_ref, media_store
 
     resources = []
     ids = [a.audioId for a in scene.actions if a.audioId]
@@ -107,7 +107,7 @@ def program_fingerprint(stage, scene, store=None):
                 {
                     "id": id,
                     "sha256": m.get("sha256"),
-                    "readable": bool(m.get("file") and (settings.data_dir / "media" / m["file"]).is_file()),
+                    "readable": bool(media_store().exists(media_ref(m)) if m.get("file") or m.get("blob") else False),
                 }
             )
     return inspection_digest(

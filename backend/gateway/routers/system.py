@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 
 from fastapi import APIRouter
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 
 from backend.smartmicro.infra.config import settings
 
@@ -37,10 +37,13 @@ async def reload_skill_resources(container: ContainerDep):
 
 @router.get("/api/media/{id}")
 async def media(id: str, container: ContainerDep):
-    path, mime = container.media.resolve(id)
+    handle = container.media.resolve(id)
+    if handle.url:
+        # Presigned URLs expire; never let the browser cache the redirect.
+        return RedirectResponse(handle.url, status_code=307, headers={"Cache-Control": "private, no-store"})
     return FileResponse(
-        path,
-        media_type=mime,
+        handle.path,
+        media_type=handle.mime,
         headers={"Cache-Control": "private, max-age=31536000, immutable"},
     )
 

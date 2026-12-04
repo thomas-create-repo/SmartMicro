@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from backend.smartmicro.domain.shared.errors import fail
 from backend.smartmicro.domain.shared.scope import Scope
-from backend.smartmicro.infra.config import settings
+from backend.smartmicro.infra.blob import MediaHandle, media_ref, media_store
 
 
 class MediaService:
@@ -14,7 +12,7 @@ class MediaService:
         self.store = store
         self.request_scope = scope or store.scope
 
-    def resolve(self, media_id: str) -> tuple[Path, str]:
+    def resolve(self, media_id: str) -> MediaHandle:
         store = self.store
         record = store.get("media", media_id)
         referenced = any(
@@ -25,8 +23,18 @@ class MediaService:
             store.owned("stage", record.get("stageId", "")) or referenced
         ):
             fail("ACCESS_OWNER", "媒体不存在或不属于当前用户")
-        directory = (settings.data_dir / "media").resolve()
-        path = (directory / record["file"]).resolve()
-        if path.parent != directory or not path.is_file():
+        ref = media_ref(record)
+        blobs = media_store()
+        if ref.store == "local":
+            from backend.smartmicro.infra.blob.local import LocalBlobStore
+
+            store = LocalBlobStore()
+            if not store.exists(ref):
+                fail("MEDIA_PATH", "媒体文件不存在或路径越界")
+            return MediaHandle(mime=record["mime"], path=store._path(ref.key))
+        if not blobs.exists(ref):
             fail("MEDIA_PATH", "媒体文件不存在或路径越界")
-        return path, record["mime"]
+        url = blobs.presign(ref, ttl=60, download_name=record.get("file") or ref.key.rsplit("/", 1)[-1])
+        if not url:
+            fail("MEDIA_PATH", "对象存储未返回可下载地址")
+        return MediaHandle(mime=record["mime"], url=url)
