@@ -49,13 +49,16 @@ jobs:
           git diff --exit-code -- contracts
 
       - name: Python lint
-        run: uv run ruff check backend tests scripts
+        run: uv run ruff check backend tests scripts deploy/video-worker/app
 
       - name: Python format
-        run: uv run ruff format --check backend tests scripts
+        run: uv run ruff format --check backend tests scripts deploy/video-worker/app
 
       - name: File size budget
         run: uv run python scripts/check_size.py --check
+
+      - name: Compose syntax
+        run: docker compose --env-file deploy/.env.example -f deploy/compose.yml config > /dev/null
 
       - name: Python and architecture tests
         run: uv run python -m unittest discover -s tests
